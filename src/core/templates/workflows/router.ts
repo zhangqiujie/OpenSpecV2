@@ -80,7 +80,7 @@ Use the reference or workflow skill that matches the request.
 
 - \`openspec/specs/\` says how the system behaves today.
 - \`openspec/changes/<name>/\` holds one planned change: its proposal, spec updates, design and tasks.
-- A change usually goes: explore (optional), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to \`openspec/changes/archive/\`.
+- A change usually goes through propose, coding plan, apply, code review, and archive. Archiving updates the specs and moves the change to \`openspec/changes/archive/\`.
 
 ${ROUTER_PROJECT_ROOT_GUARD}
 
@@ -104,7 +104,8 @@ When the user asks for work, find the row that matches, then use that skill and 
 | revise the plan of an existing change | \`/opsx:update\` |
 | analyze the code and design the implementation plan for a change | \`/opsx:coding-plan\` |
 | implement the tasks of a change | \`/opsx:apply\` |
-| check the code against a change before archiving it | \`/opsx:verify\` |
+| review the changed files by Plan Item for spec coverage, code quality, and performance | \`/opsx:code-review\` |
+| run the change-wide completeness, correctness, and coherence checks | \`/opsx:verify\` |
 | update the main specs from a change and keep the change open | \`/opsx:sync\` |
 | finish a change and archive it | \`/opsx:archive\` |
 | archive several finished changes at once | \`/opsx:bulk-archive\` |

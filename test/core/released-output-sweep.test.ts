@@ -203,8 +203,8 @@ describe('stale released output', () => {
   it('looks for old command files only where a release wrote them', () => {
     const released = new Set(RELEASED_GENERATED_PATHS);
     const unknown = CommandAdapterRegistry.getAll().flatMap((adapter) =>
-      // Coding Plan was introduced after OpenSpec stopped generating command files.
-      ALL_WORKFLOWS.filter((workflow) => workflow !== 'coding-plan')
+      // Coding Plan and Code Review were introduced after command-file generation ended.
+      ALL_WORKFLOWS.filter((workflow) => workflow !== 'coding-plan' && workflow !== 'code-review')
         .map((workflow) => adapter.getFilePath(workflow).split(path.sep).join('/'))
         .filter((rel) => !released.has(rel))
     );

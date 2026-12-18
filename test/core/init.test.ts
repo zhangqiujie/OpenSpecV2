@@ -334,12 +334,12 @@ describe('InitCommand', () => {
 
       await initCommand.execute(testDir);
 
-      // Core profile: propose, explore, apply, update, sync, archive
       const coreSkillNames = [
         'openspec-propose',
         'openspec-explore',
         'openspec-coding-plan',
         'openspec-apply-change',
+        'openspec-code-review',
         'openspec-update-change',
         'openspec-sync-specs',
         'openspec-archive-change',
@@ -539,7 +539,7 @@ describe('InitCommand', () => {
         .map(String);
       const summary = logCalls.find((entry) => /^\d+ skills in /.test(entry));
       expect(summary).toBe(
-        '8 skills in .agents/skills/ (also in .claude/skills/, .minimax/skills/)'
+        '9 skills in .agents/skills/ (also in .claude/skills/, .minimax/skills/)'
       );
     });
 
@@ -1821,7 +1821,7 @@ describe('InitCommand - profile and detection features', () => {
 
     const sharedSkill = await read('.agents', 'skills', 'openspec-apply-change', 'SKILL.md');
     expect(sharedSkill).not.toMatch(/\/opsx[:-]/);
-    expect(sharedSkill).toContain('ask to archive this change');
+    expect(sharedSkill).toContain('openspec-code-review <name>');
     // Claude reaches the same shared skill through its link.
     expect(await read('.claude', 'skills', 'openspec-apply-change', 'SKILL.md')).toBe(sharedSkill);
 

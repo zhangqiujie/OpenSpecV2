@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Keep the implementation plan aligned with the current revision of an OpenSpec change before code is written.
+Keep the implementation plan aligned with the current revision of an OpenSpec change and use it to guide implementation and review.
 
 ## Requirements
 
@@ -72,3 +72,30 @@ Apply SHALL report a blocked state for versioned changes with a mismatched versi
 
 - **WHEN** the change has neither version key
 - **THEN** Apply continues using the schema's existing readiness and task tracking rules
+
+### Requirement: Review implementation by Plan Item
+
+Code Review SHALL use the current implementation plan to review the change's actual diff for spec completion, code quality, and risks to performance, concurrency, and resource use. The Main agent SHALL write `code-review.md` under the change root and preserve code, tracked tasks, planning artifacts, and version metadata.
+
+#### Scenario: Review Plan Items in parallel
+
+- **WHEN** Code Review has a current plan and read-only delegation is available
+- **THEN** it assigns each Plan Item's changes and relevant spec scenarios to a separate reviewer on the same implementation snapshot
+- **AND** the Main agent checks shared contracts and unassigned changes and consolidates findings with file, line, and Plan Item references
+
+#### Scenario: Record review coverage and findings
+
+- **WHEN** Code Review finishes reviewing the implementation snapshot
+- **THEN** the Main agent writes or updates the change's `code-review.md` with coverage, findings, verification evidence, and gaps
+- **AND** it records each root cause once and references that finding from all affected review areas and Plan Items
+- **AND** it distinguishes measured performance results from conclusions based on the code and checks with missing evidence
+
+#### Scenario: Review when delegation is unavailable
+
+- **WHEN** Code Review cannot delegate a Plan Item
+- **THEN** the Main agent reviews that item's changes and reports which review mode it used
+
+#### Scenario: Refresh a stale review plan
+
+- **WHEN** the implementation plan is missing or its version is out of date
+- **THEN** Code Review asks for a refreshed plan before reviewing by Plan Item

@@ -24,7 +24,8 @@ flowchart LR
     propose --> review["3 · Review<br/>you correct the plan"]
     review --> plan["4 · Coding plan<br/>agent maps the design to code and tests"]
     plan --> apply["5 · Apply<br/>agent builds, task by task"]
-    apply --> archive["6 · Archive<br/>specs absorb the change"]
+    apply --> codeReview["6 · Code review<br/>agent checks the implementation"]
+    codeReview --> archive["7 · Archive<br/>specs absorb the change"]
     archive -. "next change" .-> explore
 ```
 
@@ -120,7 +121,15 @@ The agent checks that the plan matches the spec version, then follows the depend
 - **Plan turned out wrong?** Update the artifacts, then refresh the coding plan before continuing Apply.
 - **Progress** lives in the `tasks.md` checkboxes. There is no hidden state.
 
-## Step 6: Archive
+## Step 6: Review the implementation
+
+```text
+Review the code for the add-rate-limiting change.
+```
+
+[Code Review](../reference/skills.md#openspec-code-review) checks the changed files against the Plan Items and specs. Use the findings to resolve missing behavior and code quality issues before archiving.
+
+## Step 7: Archive
 
 Archiving does two things: it updates your main specs with the change's requirements, and it moves the change folder into the archive folder (in `/openspec/changes/archive/*`).
 

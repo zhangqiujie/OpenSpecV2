@@ -204,6 +204,10 @@ export const WORKFLOW_PROMPT_META: Record<string, WorkflowPromptMeta> = {
     name: 'Apply tasks',
     description: 'Implement tasks from the current change',
   },
+  'code-review': {
+    name: 'Code review',
+    description: 'Review spec coverage and code quality by Plan Item',
+  },
   update: {
     name: 'Update change',
     description: 'Revise the planning artifacts of an existing change',

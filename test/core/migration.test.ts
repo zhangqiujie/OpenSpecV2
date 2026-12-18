@@ -6,6 +6,7 @@ import { promises as fsp } from 'node:fs';
 import { AI_TOOLS, type AIToolOption } from '../../src/core/config.js';
 import { CommandAdapterRegistry } from '../../src/core/command-generation/index.js';
 import { saveGlobalConfig, getGlobalConfigPath } from '../../src/core/global-config.js';
+import { CORE_WORKFLOWS } from '../../src/core/profiles.js';
 import {
   findLegacyToolMigrations,
   migrateIfNeeded,
@@ -95,6 +96,24 @@ describe('migration', () => {
     expect(config.profile).toBe('custom');
     expect(config.delivery).toBeUndefined();
     expect(config.workflows).toEqual(['explore', 'apply']);
+  });
+
+  it('preserves a default install from before Code Review as the core profile', async () => {
+    await Promise.all([
+      'openspec-propose',
+      'openspec-explore',
+      'openspec-coding-plan',
+      'openspec-apply-change',
+      'openspec-update-change',
+      'openspec-sync-specs',
+      'openspec-archive-change',
+    ].map((skill) => writeSkill(projectDir, skill)));
+
+    migrateIfNeeded(projectDir, [ensureClaudeTool()]);
+
+    const config = readRawConfig();
+    expect(config.profile).toBe('core');
+    expect(config.workflows).toEqual(CORE_WORKFLOWS);
   });
 
   it('keeps dry-run legacy results aligned with migration timing', async () => {

@@ -19,6 +19,7 @@ const CORE_SKILLS = [
   'openspec',
   'openspec-apply-change',
   'openspec-archive-change',
+  'openspec-code-review',
   'openspec-coding-plan',
   'openspec-explore',
   'openspec-propose',
@@ -135,7 +136,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
     const result = await cli(dir, 'init', '--scope', 'global', '--tools', 'claude,codex');
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain('8 skills in ~/.agents/skills/ for every project on this machine');
+    expect(result.stdout).toContain('9 skills in ~/.agents/skills/ for every project on this machine');
     expect(await entries(dir)).toEqual(['openspec']);
     expect(await globalSkills()).toEqual(CORE_SKILLS);
     // Claude Code reads its own folder, so it gets each skill there too.
@@ -360,7 +361,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       const result = await cli(dir, 'update');
 
       expect(result.exitCode).toBe(0);
-      expect(result.stdout).toContain('Updated the 8 skills for this machine in ~/.agents/skills');
+      expect(result.stdout).toContain('Updated the 9 skills for this machine in ~/.agents/skills');
       expect(result.stdout).not.toContain('No configured tools found');
       expect(readFileSync(globalSkill('openspec-explore'), 'utf8')).toBe(original);
     });

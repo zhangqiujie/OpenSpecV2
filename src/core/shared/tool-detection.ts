@@ -43,6 +43,7 @@ export const COMMAND_IDS = [
   'continue',
   'coding-plan',
   'apply',
+  'code-review',
   'update',
   'ff',
   'sync',

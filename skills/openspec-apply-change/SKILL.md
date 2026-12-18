@@ -74,7 +74,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - If `state: "blocked"`: show the message and pause implementation. Skip lifecycle actions.
      - If `missingArtifacts` is non-empty: show the missing artifacts and the recovery step from the CLI’s `instruction` field. Keep the selected store on any follow-up command.
      - Otherwise, follow the CLI instruction to create or repair the schema-configured tracking file from existing planning artifacts. Do not assume another artifact is ready or start implementation while blocked.
-   - If `state: "all_done"`: report that all tracked tasks are complete and suggest review or verification as appropriate before archiving. Skip `lifecycle.before`. If `lifecycle.completed` is present, read every `contextFiles` path first, then handle it following `lifecycle.handling`. If `lifecycleError` is present, report it and finish.
+   - If `state: "all_done"`: report that all tracked tasks are complete. With a current implementation plan, suggest `openspec-code-review <name>` if available. Otherwise, suggest reviewing the completed work before archiving. Skip `lifecycle.before`. If `lifecycle.completed` is present, read every `contextFiles` path first, then handle it following `lifecycle.handling`. If `lifecycleError` is present, report it and finish.
    - Otherwise: proceed to implementation
 
    Treat `context` as a required prompt-level input. Read and consider it, and
@@ -151,7 +151,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
    Display:
    - Plan Items verified this session and tracked tasks completed
    - Overall progress: "N/M tracked tasks complete"
-   - If all done (the latest apply response has `state: "all_done"` on tracked schemas, or implementation finished without pausing on schemas without task tracking): report completion and suggest review or verification as appropriate before archiving. Then, if `lifecycle.completed` from Step 3 is present, handle it once following `lifecycle.handling`. If `lifecycleError` is present, report it and finish.
+   - If all done (the latest apply response has `state: "all_done"` on tracked schemas, or implementation finished without pausing on schemas without task tracking): report completion. With a current implementation plan, suggest `openspec-code-review <name>` if available. Otherwise, suggest reviewing the completed work before archiving. Then, if `lifecycle.completed` from Step 3 is present, handle it once following `lifecycle.handling`. If `lifecycleError` is present, report it and finish.
    - If paused: explain why and wait for guidance. Do not handle `lifecycle.completed`.
 
 **Output During Implementation**
@@ -180,8 +180,7 @@ Plan Item P2 · Subagent · Tracked task tasks.md#1.1
 - [x] Task 2
 ...
 
-All tracked tasks are complete. Review or verify the change as appropriate
-before archiving. Review the completed work, then ask to archive this change.
+All tracked tasks are complete. Review with `openspec-code-review <name>` before archiving.
 ```
 
 **Output On Pause (Issue Encountered)**

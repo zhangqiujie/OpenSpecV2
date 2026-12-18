@@ -36,7 +36,7 @@ const LEGACY_THREE_COMMAND_NAMES = ['proposal', 'apply', 'archive'] as const;
 
 /** Exact Kilo workflow files written by OpenSpec before the command path moved. */
 const LEGACY_KILOCODE_COMMAND_FILES = [
-  ...ALL_WORKFLOWS.filter((workflow) => workflow !== 'coding-plan')
+  ...ALL_WORKFLOWS.filter((workflow) => workflow !== 'coding-plan' && workflow !== 'code-review')
     .map((workflow) => `.kilocode/workflows/opsx-${workflow}.md`),
   '.kilocode/workflows/openspec-proposal.md',
   '.kilocode/workflows/openspec-apply.md',

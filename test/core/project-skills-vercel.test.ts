@@ -13,13 +13,14 @@ import { cliProjectRoot, runCLI } from '../helpers/run-cli.js';
 const CORE_SKILLS = [
   'openspec-apply-change',
   'openspec-archive-change',
+  'openspec-code-review',
   'openspec-coding-plan',
   'openspec-explore',
   'openspec-propose',
   'openspec-sync-specs',
   'openspec-update-change',
 ];
-const CORE_WORKFLOWS = ['propose', 'explore', 'coding-plan', 'apply', 'update', 'sync', 'archive'];
+const CORE_WORKFLOWS = ['propose', 'explore', 'coding-plan', 'apply', 'code-review', 'update', 'sync', 'archive'];
 
 describe("a project's skills, installed through the skills package", { timeout: 60_000 }, () => {
   let box: string;

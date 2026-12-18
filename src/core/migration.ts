@@ -665,8 +665,9 @@ export function computeProfileMigration(
     return null;
   }
 
-  const previousCore = CORE_WORKFLOWS.filter((workflow) => workflow !== 'coding-plan');
-  const isCore = [CORE_WORKFLOWS, previousCore].some((core) =>
+  const coreBeforeReview = CORE_WORKFLOWS.filter((workflow) => workflow !== 'code-review');
+  const coreBeforePlanning = coreBeforeReview.filter((workflow) => workflow !== 'coding-plan');
+  const isCore = [CORE_WORKFLOWS, coreBeforeReview, coreBeforePlanning].some((core) =>
     installedWorkflows.length === core.length && core.every((workflow) => installedWorkflows.includes(workflow))
   );
   return isCore

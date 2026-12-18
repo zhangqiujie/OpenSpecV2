@@ -8,6 +8,8 @@ import {
   getApplyChangeSkillTemplate,
   getCodingPlanSkillTemplate,
   getOpsxCodingPlanCommandTemplate,
+  getCodeReviewSkillTemplate,
+  getOpsxCodeReviewCommandTemplate,
   getArchiveChangeSkillTemplate,
   getBulkArchiveChangeSkillTemplate,
   getContinueChangeSkillTemplate,
@@ -62,19 +64,21 @@ function specDrivenTitles(): Record<string, string> {
 }
 
 const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
+  getCodeReviewSkillTemplate: '4f821197bb3b1a91e837905fd0a26321ee2197a8a93584cbd9d218d875f3cdb6',
+  getOpsxCodeReviewCommandTemplate: 'f066bf92eddf00218d2fbe11a640355e4515dcbe71122bc053ade93abdbdd715',
   getCodingPlanSkillTemplate: 'ac3203cc49a25d9dd9b8c38b4e4dab2eea3f126aba2f59e455b1adb08fb1171a',
   getOpsxCodingPlanCommandTemplate: 'bf959cd38bd50a6c9a590ec8f35bf9633b18945fe80ceb099c60f3f3afd99bb1',
   getExploreSkillTemplate: 'f42441440f43d54ef0550bed3cf45ee20f5c87e57c8d9833e0b9f7113d8076d9',
   getNewChangeSkillTemplate: '8883c8223caf625d57f2ac213964c0b97217c906152a72c8f504829e8f457668',
   getContinueChangeSkillTemplate: 'f7dde3dbe2de2cafd57fe097f1cb9951f06607e0809fad3feebe40c3acd25937',
-  getApplyChangeSkillTemplate: '396cab7e817ec25d42d9fe5ec9976ad5bc72acde143d547359ea3951803b97b3',
+  getApplyChangeSkillTemplate: '29c19a2991c6a5fa0e28b2cd66c4717323ea324f4aeeedc76ff4d6a3e7bc9d6b',
   getFfChangeSkillTemplate: 'e1ed0a14f69e64db9618efb1470904ebf8e6838f01aafe056d4af9a2d65865cc',
   getSyncSpecsSkillTemplate: '5f5c57caf534800a852f82c43d72678d608eccecb06424e62a56e4e4f2ff5795',
   getOnboardSkillTemplate: '4e56133b1008a798e275ece84fcdb07b04279707a2c6310d1abb904cb3886605',
   getOpsxExploreCommandTemplate: 'f4307d1527f3d169c0983ef4a6e6d64a45d2bc2346baedf5bb8a1a0d52a40491',
   getOpsxNewCommandTemplate: '4460d0218eb68c3c850e09fcb22567d995f2e081517c10d845b1f49b44b25b0a',
   getOpsxContinueCommandTemplate: '18164aec799b4586d090c8ad9a91bb1f89ee70eefaaea1dc5df0a73c67169a6f',
-  getOpsxApplyCommandTemplate: '410fcdbaee7de985dcc34166825c22c89d7c4610ac2ae4451c4783032a02555c',
+  getOpsxApplyCommandTemplate: 'f45d5b146068d9fba09c2e942aaabc5fb119305d9e98e82f05946fa141414cea',
   getOpsxFfCommandTemplate: '360eba7c6e6e5378693dd4a239a9b095b3c93ba67967ea95575ff842497e88f1',
   getArchiveChangeSkillTemplate: 'aa24009865791b26d87f25dc4bec69b2132494a2f195c5db7d7bade7a314e343',
   getBulkArchiveChangeSkillTemplate: 'b9d2a36596f13f36c671eed0b6515ad77f04d8d6db61c7143205bc49469c0a2f',
@@ -92,11 +96,12 @@ const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
 };
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
+  'openspec-code-review': '91eb6ede4e90daf68c9ce76d10a7a0a1c7a6184deee39d560bd928528aea4708',
   'openspec-coding-plan': '7fa2e98aace1c16d8061bf27b1719dd5c5b38d06c57d95dbd0269010278ab790',
   'openspec-explore': '98e6acd1f6a6f121aa7383c30f8f8722307af4c5f23ce2bbe894b07a3fc83436',
   'openspec-new-change': '74de37b41e4e45bc8f9a6256763c23311de0fdf03393ec89c05aca004d1b7d18',
   'openspec-continue-change': 'a260a7bfcabd91f91a79a091c131972689a845262328cc5a9815fc27f05cdfc9',
-  'openspec-apply-change': 'a247849b51391a3ad42ce233a15f9b0eb4b5396871b6110c1008a10ed47f8b04',
+  'openspec-apply-change': 'dd205bd940842ed7b663bc7519a967c3fb728050bd5af669e4809356c2ceb282',
   'openspec-ff-change': '7e2f8c6972975b3aed1083b142278d0c62bca87af6268707c36a8727f0113717',
   'openspec-sync-specs': '205534cd1f5fe39424ba0328d9c570a537e3091c0c994b9d60eebd4417a5f12d',
   'openspec-archive-change': 'a4a1e253470e9f4caab973cf2d55fbfe35ab6fc9760ae74be8936b6541c969bb',
@@ -105,13 +110,14 @@ const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
   'openspec-onboard': '38d3d49b1f7447edec89d009b7f22904569ec7d66c9a887b9e8e8db095ea7bfc',
   'openspec-propose': '6ac78250ed4d78617cd9d16dae9c01a86f6b7227aafb824adca03d2fcac2fc46',
   'openspec-update-change': 'fd3e3adc02d672d59d672370214a051014d5e4385349efdef566824deb6c6d64',
-  'openspec': '721a92f1bbac0cd37376d412528bb94a43f83a9adf725089c0834754c226244f',
+  'openspec': '4f983200d5ea1a34107d817b7c996cd3e4001ec7acdde3da5019baacdd080102',
 };
 
 // Intentionally excludes getFeedbackSkillTemplate: this list only models templates
 // deployed via generateSkillContent, while feedback is covered in function payload parity.
 const GENERATED_SKILL_FACTORIES: Array<[string, () => SkillTemplate]> = [
   ['openspec-coding-plan', getCodingPlanSkillTemplate],
+  ['openspec-code-review', getCodeReviewSkillTemplate],
   ['openspec-explore', getExploreSkillTemplate],
   ['openspec-new-change', getNewChangeSkillTemplate],
   ['openspec-continue-change', getContinueChangeSkillTemplate],
@@ -200,11 +206,28 @@ it.each([
   expect(apply).toContain('The Main agent marks the tracked task complete');
 });
 
+it('routes code review to the Plan Item workflow with read-only reviewers', () => {
+  const review = getCodeReviewSkillTemplate().instructions;
+  expect(getOpsxCodeReviewCommandTemplate().content).toBe(review);
+  expect(getRouterSkillTemplate().instructions).toContain('`/opsx:code-review`');
+  expect(getApplyChangeSkillTemplate().instructions).toContain('`/opsx:code-review <name>`');
+  expect(review).toContain('`plans/implementation-plan.md`');
+  expect(review).toContain('one fresh, read-only review Subagent per Plan Item');
+  expect(review).toContain('**Spec completion.**');
+  expect(review).toContain('**Code quality.**');
+  expect(review).toContain('**Performance, concurrency, and resources.**');
+  expect(review).toContain('Review unassigned changes');
+  expect(review).toContain('Create `<changeRoot>/code-review.md`');
+  expect(review).toContain('one finding per root cause');
+});
+
 describe('skill templates split parity', () => {
   it('preserves all template function payloads exactly', () => {
     const functionFactories: Record<string, () => unknown> = {
       getCodingPlanSkillTemplate,
       getOpsxCodingPlanCommandTemplate,
+      getCodeReviewSkillTemplate,
+      getOpsxCodeReviewCommandTemplate,
       getExploreSkillTemplate,
       getNewChangeSkillTemplate,
       getContinueChangeSkillTemplate,

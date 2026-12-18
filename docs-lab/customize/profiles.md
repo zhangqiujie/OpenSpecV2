@@ -6,7 +6,7 @@ A profile is your preference for which OpenSpec workflows (the [skills](../start
 
 ## The core set
 
-The `core` profile installs seven workflows, covering the whole loop from idea to archive:
+The `core` profile installs eight workflows, covering the whole loop from idea to archive:
 
 | Workflow | What it's for |
 |---|---|
@@ -14,6 +14,7 @@ The `core` profile installs seven workflows, covering the whole loop from idea t
 | [`propose`](../reference/skills.md#openspec-propose) | Create a change proposal and generate all its planning artifacts in one step |
 | [`coding-plan`](../reference/skills.md#openspec-coding-plan) | Design the implementation and plan the code changes and tests |
 | [`apply`](../reference/skills.md#openspec-apply-change) | Implement a change proposal's tasks |
+| [`code-review`](../reference/skills.md#openspec-code-review) | Review spec coverage, code quality, and performance by Plan Item |
 | [`update`](../reference/skills.md#openspec-update-change) | Revise a change proposal's existing planning artifacts |
 | [`sync`](../reference/skills.md#openspec-sync-specs) | Merge a change proposal's spec updates into `specs/` without archiving it |
 | [`archive`](../reference/skills.md#openspec-archive-change) | Move a finished change proposal to the archive |

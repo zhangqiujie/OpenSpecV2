@@ -26,7 +26,7 @@ With the skills on this machine, which is the default:
 OpenSpec Setup Complete
 
 Created: Claude Code
-8 skills in ~/.agents/skills/ for every project on this machine
+9 skills in ~/.agents/skills/ for every project on this machine
 Config: openspec/config.yaml (schema: spec-driven)
 ```
 
@@ -36,7 +36,7 @@ To keep skills in the repo, run `openspec init --scope project` instead. Here’
 OpenSpec Setup Complete
 
 Created: Claude Code
-8 skills in .agents/skills/ (also in .claude/skills/)
+9 skills in .agents/skills/ (also in .claude/skills/)
 Config: openspec/config.yaml (schema: spec-driven)
 ```
 

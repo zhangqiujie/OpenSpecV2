@@ -18,7 +18,7 @@ Use the reference or workflow skill that matches the request.
 
 - `openspec/specs/` says how the system behaves today.
 - `openspec/changes/<name>/` holds one planned change: its proposal, spec updates, design and tasks.
-- A change usually goes: explore (optional), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to `openspec/changes/archive/`.
+- A change usually goes through propose, coding plan, apply, code review, and archive. Archiving updates the specs and moves the change to `openspec/changes/archive/`.
 
 **Project check:** General help, setup, and troubleshooting (`references/answers.md`) do not require a project root. For project-specific requests, check the root before answering, deciding whether OpenSpec applies, or choosing a workflow: run `openspec list --json` (with `--store <id>` when a store is selected). Read the JSON even if the command exits non-zero.
 
@@ -55,7 +55,8 @@ When the user asks for work, find the row that matches, then use that skill and 
 | revise the plan of an existing change | `openspec-update-change` |
 | analyze the code and design the implementation plan for a change | `openspec-coding-plan` |
 | implement the tasks of a change | `openspec-apply-change` |
-| check the code against a change before archiving it | `openspec-verify-change` |
+| review the changed files by Plan Item for spec coverage, code quality, and performance | `openspec-code-review` |
+| run the change-wide completeness, correctness, and coherence checks | `openspec-verify-change` |
 | update the main specs from a change and keep the change open | `openspec-sync-specs` |
 | finish a change and archive it | `openspec-archive-change` |
 | archive several finished changes at once | `openspec-bulk-archive-change` |

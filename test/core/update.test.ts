@@ -1274,7 +1274,7 @@ Outside content
         path.join(testDir, '.agents', 'skills', 'openspec-apply-change', 'SKILL.md'),
         'utf-8'
       );
-      expect(skillContent).toContain('ask to archive this change');
+      expect(skillContent).toContain('openspec-code-review <name>');
       expect(skillContent).not.toMatch(/\/opsx[:-]/);
       expect(getConfiguredToolsForProfileSync(testDir)).toContain('codeassistant');
 
@@ -3128,7 +3128,7 @@ More user content after markers.
         call.map(arg => String(arg)).join(' ')
       );
       expect(calls.some(call =>
-        call.includes('Your custom profile is missing 2 core workflows: coding-plan, update')
+        call.includes('Your custom profile is missing 3 core workflows: coding-plan, code-review, update')
       )).toBe(true);
       expect(calls.some(call =>
         call.includes('openspec config profile core')
@@ -3151,7 +3151,7 @@ More user content after markers.
         featureFlags: {},
         profile: 'custom',
         delivery: 'both',
-        workflows: ['propose', 'explore', 'coding-plan', 'apply', 'update', 'sync', 'archive', 'verify'],
+        workflows: ['propose', 'explore', 'coding-plan', 'apply', 'code-review', 'update', 'sync', 'archive', 'verify'],
       });
 
       const initCommand = new InitCommand({ tools: 'claude', force: true });
@@ -3270,6 +3270,7 @@ More user content after markers.
         'openspec',
         'openspec-apply-change',
         'openspec-archive-change',
+        'openspec-code-review',
         'openspec-coding-plan',
         'openspec-explore',
         'openspec-propose',

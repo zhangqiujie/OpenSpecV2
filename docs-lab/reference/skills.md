@@ -57,6 +57,7 @@ Invoking a skill by name is always the second case. A project whose `openspec/co
 | [openspec-propose](#openspec-propose) | Create a change proposal with all its planning artifacts in one step | Core |
 | [openspec-coding-plan](#openspec-coding-plan) | Design and plan the implementation in the current codebase | Core |
 | [openspec-apply-change](#openspec-apply-change) | Implement a change proposal's tasks | Core |
+| [openspec-code-review](#openspec-code-review) | Review spec coverage, code quality, and performance by Plan Item | Core |
 | [openspec-update-change](#openspec-update-change) | Revise a change proposal's plan | Core |
 | [openspec-sync-specs](#openspec-sync-specs) | Merge a change proposal's spec updates into `specs/` | Core |
 | [openspec-archive-change](#openspec-archive-change) | Move a finished change proposal to the archive | Core |
@@ -119,7 +120,20 @@ Apply runs ready Subagent Plan Items in parallel when safe delegation is availab
 |---|---|
 | **Arguments** | A change proposal name (`add-auth`), optional. If the target is ambiguous it lists the active change proposals and asks you to pick. |
 | **Creates** | Code: the minimal changes each task calls for, in your project files. In the change proposal it checks off each finished task (`- [ ]` to `- [x]`) in the tracked file identified by `sourcePath` and one-based `line`. A schema may track tasks across multiple files. |
-| **Response** | Progress per task, then an overall count (N/M tasks complete). All done: suggests `openspec-archive-change`. Blocked by missing artifacts: shows them and the recovery step from the CLI's `instruction` field. Unclear tasks or errors: pauses and asks. |
+| **Response** | Progress per task, then an overall count (N/M tasks complete). When done with a current plan, suggests `openspec-code-review` if installed. Blocked by missing artifacts: shows them and the recovery step from the CLI's `instruction` field. Unclear tasks or errors: pauses and asks. |
+
+## openspec-code-review
+
+Review the implementation diff against the current `plans/implementation-plan.md` and the change's specs.
+
+When delegation is available, one read-only subagent per Plan Item reviews its file changes, spec scenarios, code quality, and performance. Performance checks cover relevant concurrency and resource risks. The Main agent reviews shared contracts and unmapped changes, then records each finding once.
+
+| Contract | Description |
+|---|---|
+| **Arguments** | A change name, optional. If ambiguous, the skill asks which change to review. |
+| **Requires** | A current implementation plan and a Git comparison base. Run `openspec-coding-plan` if the plan is missing or stale. |
+| **Creates** | `code-review.md` under the change root. A re-review updates the same report. |
+| **Response** | The report path and verdict. The report records findings with file and line references, Plan Item coverage, and evidence or gaps for each review area. |
 
 ## openspec-update-change
 

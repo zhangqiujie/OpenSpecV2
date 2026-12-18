@@ -13,7 +13,7 @@ import { ALL_WORKFLOWS, SKILL_WORKFLOWS } from '../../../src/core/profiles.js';
  * returned.
  */
 const WORKFLOW_LISTS: Array<[string, readonly string[]]> = [
-  ['the core set', ['propose', 'explore', 'coding-plan', 'apply', 'update', 'sync', 'archive']],
+  ['the core set', ['propose', 'explore', 'coding-plan', 'apply', 'code-review', 'update', 'sync', 'archive']],
   ['all thirteen', ALL_WORKFLOWS],
   ['a small custom set', ['explore', 'update']],
 ];
