@@ -102,6 +102,7 @@ When the user asks for work, find the row that matches, then use that skill and 
 | write the next artifact of a change | \`/opsx:continue\` |
 | write every remaining artifact of a change at once | \`/opsx:ff\` |
 | revise the plan of an existing change | \`/opsx:update\` |
+| analyze the code and design the implementation plan for a change | \`/opsx:coding-plan\` |
 | implement the tasks of a change | \`/opsx:apply\` |
 | check the code against a change before archiving it | \`/opsx:verify\` |
 | update the main specs from a change and keep the change open | \`/opsx:sync\` |

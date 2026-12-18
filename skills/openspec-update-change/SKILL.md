@@ -11,7 +11,7 @@ metadata:
 
 Revise a change's existing planning artifacts and keep them coherent. Never edit code.
 
-**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `lifecycle actions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `openspec status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
+**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `change-version`, `status`, `instructions`, `lifecycle actions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `openspec status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
 
 **Project check:** These steps expect a project that already uses OpenSpec. Before the first step that writes anything (`new change`, `archive`, `sync specs`, or authoring an artifact file), confirm the project has a root: run `openspec list --json` (with `--store <id>` when a store is selected). Read the JSON even if the command exits non-zero.
 
@@ -55,6 +55,7 @@ Revise existing artifacts. If an artifact is missing, identify it and show the n
    openspec status --change "<name>" --json
    ```
    Parse the JSON to understand current state. The response includes:
+   - `planningVersions.specVersion`: capture this value for step 5, or use `0` if absent.
    - `schemaName`: The workflow schema being used (e.g., "spec-driven")
    - `artifacts`: Array of artifacts with their status ("done", "skipped", "ready", "blocked")
    - `isPlanningComplete`: Boolean indicating if all planning artifacts are complete. Older CLI versions expose the same value as `isComplete`.
@@ -95,11 +96,12 @@ Revise existing artifacts. If an artifact is missing, identify it and show the n
      openspec instructions "<artifact-id>" --change "<name>" --json
      ```
 
+   - After the confirmed revisions have been written, run `openspec change-version spec --change "<name>" --expected-spec-version <captured-version> --json` with the selected store. Use the spec version captured in step 2. Advance the spec version once when any planning artifact changed. Keep the current version for a coherence check with no edits or when every revision was rejected. If recording fails, report the error and resolve it before recommending Apply.
+
 6. **Point to the next step (guidance only - NEVER act on it)**
    - Artifacts with empty `existingOutputPaths` and status `ready` or `blocked` -> give the CLI command for the next ready artifact.
-   - Confirmed pending implementation tasks -> recommend `openspec-apply-change <name>` to carry the revision into code.
-   - Change already implemented (tasks checked off / already applied) -> the code may no longer match the revised plan; tell the user which implementation tasks need revisiting.
-   - Everything done and implemented, with all task changes resolved -> Review the completed work, then ask to archive this change.
+   - Spec version advanced -> report the affected implementation tasks and recommend `openspec-coding-plan <name>` before Apply.
+   - Everything done and implemented, with all task changes resolved and a current coding plan when versioning is enabled -> Review the completed work, then ask to archive this change.
 
 **Output**
 

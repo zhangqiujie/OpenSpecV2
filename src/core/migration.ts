@@ -665,10 +665,13 @@ export function computeProfileMigration(
     return null;
   }
 
-  const isCore =
-    installedWorkflows.length === CORE_WORKFLOWS.length &&
-    CORE_WORKFLOWS.every((workflow) => installedWorkflows.includes(workflow));
-  return { profile: isCore ? 'core' : 'custom', workflows: installedWorkflows };
+  const previousCore = CORE_WORKFLOWS.filter((workflow) => workflow !== 'coding-plan');
+  const isCore = [CORE_WORKFLOWS, previousCore].some((core) =>
+    installedWorkflows.length === core.length && core.every((workflow) => installedWorkflows.includes(workflow))
+  );
+  return isCore
+    ? { profile: 'core', workflows: [...CORE_WORKFLOWS] }
+    : { profile: 'custom', workflows: installedWorkflows };
 }
 
 export type ProfileMigration = { profile: Profile; workflows: string[] };

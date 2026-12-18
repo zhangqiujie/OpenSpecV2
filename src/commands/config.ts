@@ -180,6 +180,10 @@ interface WorkflowPromptMeta {
 }
 
 export const WORKFLOW_PROMPT_META: Record<string, WorkflowPromptMeta> = {
+  'coding-plan': {
+    name: 'Coding plan',
+    description: 'Plan implementation using the existing code and tests',
+  },
   propose: {
     name: 'Propose change',
     description: 'Create proposal, design, and tasks from a request',

@@ -166,6 +166,7 @@ describe('command completion registry', () => {
     walk(program, '');
     expect(seen.sort()).toEqual([
       'archive',
+      'change-version',
       'context',
       'doctor',
       'instructions',
@@ -198,7 +199,7 @@ describe('command completion registry', () => {
   });
 
   it('tracks top-level workflow commands', () => {
-    for (const name of ['status', 'instructions', 'templates', 'schemas', 'new']) {
+    for (const name of ['status', 'instructions', 'templates', 'schemas', 'new', 'change-version']) {
       expect(command(name), `${name} command`).toBeDefined();
     }
 

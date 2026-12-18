@@ -10,7 +10,7 @@ import {
 describe('profiles', () => {
   describe('CORE_WORKFLOWS', () => {
     it('should contain the default core workflows', () => {
-      expect(CORE_WORKFLOWS).toEqual(['propose', 'explore', 'apply', 'update', 'sync', 'archive']);
+      expect(CORE_WORKFLOWS).toEqual(['propose', 'explore', 'coding-plan', 'apply', 'update', 'sync', 'archive']);
     });
 
     it('should be a subset of ALL_WORKFLOWS', () => {
@@ -23,7 +23,7 @@ describe('profiles', () => {
   describe('ALL_WORKFLOWS', () => {
     it('should contain expected workflow IDs', () => {
       const expected = [
-        'propose', 'explore', 'new', 'continue', 'apply', 'update',
+        'propose', 'explore', 'new', 'continue', 'coding-plan', 'apply', 'update',
         'ff', 'sync', 'archive', 'bulk-archive', 'verify', 'onboard',
       ];
       expect([...ALL_WORKFLOWS]).toEqual(expected);

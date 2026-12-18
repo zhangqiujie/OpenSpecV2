@@ -266,6 +266,9 @@ export function printStatusText(status: ChangeStatus, options: PrintStatusTextOp
   if (status.changeRoot) {
     console.log(`Change root: ${status.changeRoot}`);
   }
+  if (status.planningVersions) {
+    console.log(`Spec version: ${status.planningVersions.specVersion}. Plan version: ${status.planningVersions.planVersion}.`);
+  }
   const skippedSuffix = skippedCount > 0 ? ` (${skippedCount} skipped)` : '';
   console.log(`Progress: ${doneCount}/${total} artifacts complete${skippedSuffix}`);
   console.log();

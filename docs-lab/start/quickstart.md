@@ -16,14 +16,15 @@ Decide what the first change needs and leave later architecture choices open. As
 
 ## The loop at a glance
 
-Every change moves through the same five steps: you think the idea through with your agent, it drafts a plan, you correct the plan before any code exists, the agent builds from it, and archiving updates your specs with what shipped.
+Explore the idea, review the proposal, and plan the code before you apply the change. Archiving updates your specs with the behavior you implemented.
 
 ```mermaid
 flowchart LR
     explore["1 · Explore<br/>think it through together"] --> propose["2 · Propose<br/>agent drafts the plan"]
     propose --> review["3 · Review<br/>you correct the plan"]
-    review --> apply["4 · Apply<br/>agent builds, task by task"]
-    apply --> archive["5 · Archive<br/>specs absorb the change"]
+    review --> plan["4 · Coding plan<br/>agent maps the design to code and tests"]
+    plan --> apply["5 · Apply<br/>agent builds, task by task"]
+    apply --> archive["6 · Archive<br/>specs absorb the change"]
     archive -. "next change" .-> explore
 ```
 
@@ -95,12 +96,17 @@ Fix the plan while it's still words and nothing is built yet. Read in this order
 - **`specs/`**: the highest-value read. Would you accept these requirements as done?
 - **`tasks.md`**: do the tasks cover the specs, and nothing more?
 
-To fix something, either works:
+Tell your agent what needs to change ("the spec is missing the unauthenticated case"). Use `openspec-update-change` to revise the affected artifacts and record a new spec version.
 
-- Edit the file yourself. The artifacts are plain markdown, and the files are the plan.
-- Tell your agent what's wrong ("the spec is missing the unauthenticated case"). It revises the artifacts.
+## Step 4: Create the coding plan
 
-## Step 4: Apply
+```text
+Create the coding plan for add-rate-limiting.
+```
+
+Review `plans/implementation-design.md` for the affected code entry points and responsibilities. Review `plans/coding-plan.md` for the order of edits and the tests that verify them. The skill records which spec version the two files cover.
+
+## Step 5: Apply
 
 Apply turns the plan into code. Start a fresh chat session, since implementation goes better on a clean context window. In your AI chat:
 
@@ -108,13 +114,13 @@ Apply turns the plan into code. Start a fresh chat session, since implementation
 Apply the add-rate-limiting change.
 ```
 
-The agent reads the change folder, then works through `tasks.md`, checking off each task as it lands.
+The agent checks that the coding plan matches the spec version, reads the plan, and works through `tasks.md`, checking off each task as it lands.
 
 - **Interrupted, or out of context?** Open a new session and ask it to apply again. It resumes at the first unchecked task.
-- **Plan turned out wrong?** Fix the artifacts (either way from step 3), then continue applying.
+- **Plan turned out wrong?** Update the artifacts, then refresh the coding plan before continuing Apply.
 - **Progress** lives in the `tasks.md` checkboxes. There is no hidden state.
 
-## Step 5: Archive
+## Step 6: Archive
 
 Archiving does two things: it updates your main specs with the change's requirements, and it moves the change folder into the archive folder (in `/openspec/changes/archive/*`).
 
@@ -180,7 +186,7 @@ Git is a separate concern. Commit the change folder with the code, and nothing e
 
 ### Keep or prune archived changes
 
-`openspec/changes/archive/` keeps the proposal, design, tasks, and delta for each finished change. In the archive flow above, the delta has already updated `openspec/specs/`.
+`openspec/changes/archive/` keeps the proposal, design, tasks, plans, and delta for each finished change. The delta has already updated `openspec/specs/`.
 
 - **Keep the whole change folder** when you want a self-contained record in the current checkout.
 - **Remove an archived change's `specs/` folder** when Git is your spec history. Commit the archive first, then delete `openspec/changes/archive/<change>/specs/`. The proposal, design, and tasks remain in the checkout. `openspec validate --archived` still works because it checks task completion, not applied deltas.

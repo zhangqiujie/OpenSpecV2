@@ -30,6 +30,7 @@ import type { Preset } from '../presets/preset.js';
 import { loadLinkedPresets } from '../presets/project.js';
 import { combineSettings } from '../presets/settings.js';
 import type { ChangeMetadata } from '../change-metadata/index.js';
+import { getPlanningVersions, type PlanningVersions } from '../coding-plan.js';
 import type { Artifact, CompletedSet } from './types.js';
 
 // Session-level cache for validation warnings (avoid repeating same warnings)
@@ -194,6 +195,8 @@ export interface ChangeStatus {
   planningHome?: PlanningHomeSummary;
   /** Full path to the change root */
   changeRoot: string;
+  /** Spec and coding plan version for versioned changes. */
+  planningVersions?: PlanningVersions;
   /** Absolute artifact path details keyed by artifact ID */
   artifactPaths: Record<string, ArtifactPathSummary>;
   /** Plain-language next steps for users and agents */
@@ -580,6 +583,7 @@ export function formatChangeStatus(
   artifactStatuses.sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0));
   const isComplete = context.graph.isComplete(context.completed);
   const artifactIds = artifactStatuses.map((artifact) => artifact.id);
+  const planningVersions = getPlanningVersions(context.metadata);
 
   return {
     changeName: context.changeName,
@@ -587,6 +591,7 @@ export function formatChangeStatus(
     ...(context.preset ? { preset: context.preset.name } : {}),
     planningHome: summarizePlanningHome(context.planningHome),
     changeRoot: context.changeDir,
+    ...(planningVersions ? { planningVersions } : {}),
     artifactPaths,
     isPlanningComplete: isComplete,
     isComplete,

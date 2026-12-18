@@ -52,6 +52,7 @@ const COMMAND_TO_SKILL_NAME: Record<string, string> = {
   'explore': 'openspec-explore',
   'new': 'openspec-new-change',
   'continue': 'openspec-continue-change',
+  'coding-plan': 'openspec-coding-plan',
   'apply': 'openspec-apply-change',
   'update': 'openspec-update-change',
   'ff': 'openspec-ff-change',

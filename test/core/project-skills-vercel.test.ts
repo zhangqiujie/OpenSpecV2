@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { promises as fs } from 'fs';
 import { closeSync, existsSync, fstatSync, openSync, readFileSync, readdirSync, readlinkSync } from 'fs';
 import os from 'os';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'path';
 import { cliProjectRoot, runCLI } from '../helpers/run-cli.js';
 
@@ -13,12 +13,13 @@ import { cliProjectRoot, runCLI } from '../helpers/run-cli.js';
 const CORE_SKILLS = [
   'openspec-apply-change',
   'openspec-archive-change',
+  'openspec-coding-plan',
   'openspec-explore',
   'openspec-propose',
   'openspec-sync-specs',
   'openspec-update-change',
 ];
-const CORE_WORKFLOWS = ['propose', 'explore', 'apply', 'update', 'sync', 'archive'];
+const CORE_WORKFLOWS = ['propose', 'explore', 'coding-plan', 'apply', 'update', 'sync', 'archive'];
 
 describe("a project's skills, installed through the skills package", { timeout: 60_000 }, () => {
   let box: string;
@@ -100,6 +101,62 @@ describe("a project's skills, installed through the skills package", { timeout: 
       expect(readFileSync(path.join(dir, '.claude/skills', name, 'SKILL.md'), 'utf8')).toBe(published(name));
     }
     expect(existsSync(lockPath())).toBe(false);
+  });
+
+  it('installs the Apply loader and adds only the selected guides to CLI context', async () => {
+    await init();
+    const name = 'openspec-apply-change';
+    const script = path.join('scripts', 'attach-code-quality.mjs');
+    const guideNames = ['java.md', 'python.md', 'typescript-javascript.md'];
+    for (const folder of ['.agents', '.claude']) {
+      const skill = path.join(dir, folder, 'skills', name);
+      expect(readdirSync(path.join(skill, 'references')).sort()).toEqual(guideNames);
+      for (const filename of [script, ...guideNames.map(file => path.join('references', file))]) {
+        const publishedFile = path.join(cliProjectRoot, 'skills', name, filename);
+        expect(readFileSync(path.join(skill, filename), 'utf8')).toBe(readFileSync(publishedFile, 'utf8'));
+      }
+    }
+
+    const change = 'load-language-guides';
+    const changeDir = path.join(dir, 'openspec', 'changes', change);
+    await fs.mkdir(changeDir, { recursive: true });
+    await Promise.all([
+      fs.writeFile(path.join(changeDir, '.openspec.yaml'), 'schema: spec-driven\nskip_specs: true\n'),
+      fs.writeFile(path.join(changeDir, 'proposal.md'), '# Proposal\n'),
+      fs.writeFile(path.join(changeDir, 'design.md'), '# Design\n'),
+      fs.writeFile(path.join(changeDir, 'tasks.md'), '- [ ] Edit language sources\n'),
+    ]);
+    const apply = () => cli('instructions', 'apply', '--change', change, '--json');
+    const ready = await apply();
+    expect(ready.exitCode, ready.stderr).toBe(0);
+    const instructions = JSON.parse(ready.stdout);
+    expect(instructions.state).toBe('ready');
+
+    const installed = path.join(dir, '.claude', 'skills', name);
+    const runLoader = (cwd: string, input: string, ...languages: string[]) =>
+      execFileSync(process.execPath, [path.join(installed, script), ...languages], { cwd, input, encoding: 'utf8' });
+    const paths = await Promise.all(guideNames.map(file => fs.realpath(path.join(installed, 'references', file))));
+    const enriched = JSON.parse(runLoader(dir, ready.stdout, 'python', 'TS', 'javascript', 'rust'));
+    expect(enriched).toEqual({
+      ...instructions,
+      contextFiles: { ...instructions.contextFiles, codeQuality: [paths[1], paths[2]] },
+      unsupportedCodeQualityLanguages: ['rust'],
+    });
+    expect(JSON.parse(runLoader(box, ready.stdout, 'java')).contextFiles.codeQuality).toEqual([paths[0]]);
+
+    const update = await cli('change-version', 'spec', '--expected-spec-version', '0', '--change', change, '--json');
+    expect(update.exitCode, update.stderr).toBe(0);
+    const blocked = await apply();
+    expect(blocked.exitCode, blocked.stderr).toBe(0);
+    expect(JSON.parse(blocked.stdout)).toMatchObject({ state: 'blocked', blockedByPlan: true });
+    expect(JSON.parse(runLoader(dir, blocked.stdout, 'java'))).toEqual(JSON.parse(blocked.stdout));
+
+    const scriptWithoutGuides = path.join(box, script);
+    await fs.mkdir(path.dirname(scriptWithoutGuides), { recursive: true });
+    await fs.copyFile(path.join(installed, script), scriptWithoutGuides);
+    const missing = spawnSync(process.execPath, [scriptWithoutGuides, 'java'], { input: ready.stdout, encoding: 'utf8' });
+    expect(missing.status).toBe(1);
+    expect(missing.stderr).toContain('java.md');
   });
 
   it('installs AiderDesk into a second Git checkout and refreshes it without a lock file', async () => {

@@ -18,6 +18,7 @@ import type { OperationLifecycleFields } from '../../core/lifecycle.js';
 import { isRootSelectionError } from '../../core/root-selection.js';
 import { isPresetError, PresetError } from '../../core/presets/errors.js';
 import type { Preset } from '../../core/presets/preset.js';
+import type { PlanningVersions } from '../../core/coding-plan.js';
 import { linkedPresetNames, loadLinkedPreset } from '../../core/presets/project.js';
 
 // -----------------------------------------------------------------------------
@@ -47,6 +48,8 @@ export interface ApplyInstructions extends OperationLifecycleFields {
   /** Name of the preset this change uses, if any. */
   preset?: string;
   contextFiles: Record<string, string[]>;
+  planningVersions?: PlanningVersions;
+  blockedByPlan?: true;
   progress: {
     total: number;
     complete: number;

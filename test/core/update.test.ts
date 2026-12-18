@@ -688,7 +688,7 @@ Outside content
         'openspec-propose',
         'SKILL.md'
       );
-      expect(await fs.readFile(currentSkill, 'utf-8')).toContain('ask me to apply it');
+      expect(await fs.readFile(currentSkill, 'utf-8')).toContain('openspec-coding-plan <name>');
       await expect(
         fs.access(path.join(testDir, '.codex', 'skills', 'openspec-propose', 'SKILL.md'))
       ).rejects.toThrow();
@@ -731,7 +731,7 @@ Outside content
       expect(await fs.readFile(
         path.join(canonicalSkills, 'openspec-propose', 'SKILL.md'),
         'utf-8'
-      )).toContain('ask me to apply it');
+      )).toContain('openspec-coding-plan <name>');
     });
 
     it('should preserve and report a divergent legacy Codex skill', async () => {
@@ -843,7 +843,7 @@ Outside content
         path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
         'utf-8'
       );
-      expect(proposeSkill).toContain('ask me to apply it');
+      expect(proposeSkill).toContain('openspec-coding-plan <name>');
       expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
       expect(await FileSystemUtils.directoryExists(path.join(testDir, '.agents', 'workflows'))).toBe(false);
       expect(getConfiguredToolsForProfileSync(testDir)).toEqual([
@@ -873,7 +873,7 @@ Outside content
       expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe('antigravity\ncodex\n');
       expect(
         await fs.readFile(path.join(skillsDir, 'openspec-propose', 'SKILL.md'), 'utf-8')
-      ).toContain('ask me to apply it');
+      ).toContain('openspec-coding-plan <name>');
       // No workflow is generated in the current folder, and the legacy skills
       // moved over.
       await expect(
@@ -900,7 +900,7 @@ Outside content
       expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe('agents\ncodex\n');
       expect(
         await fs.readFile(path.join(skillsDir, 'openspec-propose', 'SKILL.md'), 'utf-8')
-      ).toContain('ask me to apply it');
+      ).toContain('openspec-coding-plan <name>');
       expect(
         await fs.readFile(
           path.join(testDir, '.codex', 'skills', 'openspec-propose', 'SKILL.md'),
@@ -980,7 +980,7 @@ Outside content
         path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
         'utf-8'
       );
-      expect(proposeSkill).toContain('ask me to apply it');
+      expect(proposeSkill).toContain('openspec-coding-plan <name>');
       expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
       await expect(
         fs.access(path.join(testDir, '.codex', 'skills', 'openspec-propose', 'SKILL.md'))
@@ -1005,7 +1005,7 @@ Outside content
         path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
         'utf-8'
       );
-      expect(proposeSkill).toContain('ask me to apply it');
+      expect(proposeSkill).toContain('openspec-coding-plan <name>');
       expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
     });
 
@@ -2831,7 +2831,7 @@ More user content after markers.
         path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
         'utf-8'
       );
-      expect(proposeSkill).toContain('ask me to apply it');
+      expect(proposeSkill).toContain('openspec-coding-plan <name>');
       expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
       expect(await FileSystemUtils.directoryExists(path.join(testDir, '.agents', 'workflows'))).toBe(false);
     });
@@ -3128,7 +3128,7 @@ More user content after markers.
         call.map(arg => String(arg)).join(' ')
       );
       expect(calls.some(call =>
-        call.includes('Your custom profile is missing 1 core workflow: update')
+        call.includes('Your custom profile is missing 2 core workflows: coding-plan, update')
       )).toBe(true);
       expect(calls.some(call =>
         call.includes('openspec config profile core')
@@ -3151,7 +3151,7 @@ More user content after markers.
         featureFlags: {},
         profile: 'custom',
         delivery: 'both',
-        workflows: ['propose', 'explore', 'apply', 'update', 'sync', 'archive', 'verify'],
+        workflows: ['propose', 'explore', 'coding-plan', 'apply', 'update', 'sync', 'archive', 'verify'],
       });
 
       const initCommand = new InitCommand({ tools: 'claude', force: true });
@@ -3270,6 +3270,7 @@ More user content after markers.
         'openspec',
         'openspec-apply-change',
         'openspec-archive-change',
+        'openspec-coding-plan',
         'openspec-explore',
         'openspec-propose',
         'openspec-sync-specs',

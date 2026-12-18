@@ -137,14 +137,14 @@ With the skills in the project (`--scope project`), OpenSpec writes them once, t
 OpenSpec Setup Complete
 
 Created: Claude Code
-7 skills in .agents/skills/ (also in .claude/skills/)
+8 skills in .agents/skills/ (also in .claude/skills/)
 Config: openspec/config.yaml (schema: spec-driven)
 
 Getting started:
   Start your first change: /openspec-propose "your idea"
 ```
 
-With the skills on this machine, the summary line reads `7 skills in ~/.agents/skills/ for every project on this machine` and the project holds only `openspec/`.
+With the skills on this machine, the summary line reads `8 skills in ~/.agents/skills/ for every project on this machine` and the project holds only `openspec/`.
 
 `--tools none` creates only the `openspec/` folder and sets up no tool. On an already-initialized project, init rewrites the installed files in place and the summary reads `Refreshed: Claude Code` with `Config: openspec/config.yaml (exists)`.
 
@@ -1516,6 +1516,10 @@ With `--json`, each form returns one object. The artifact form starts:
 ```
 
 and continues with `outputPath`, `existingOutputPaths`, the full `instruction` and `template` strings, `dependencies`, `unlocks`, and `root`. The `apply` form carries `contextFiles`, `progress`, `tasks`, `taskTrackingConfigured`, `state` (`blocked`, `ready`, `all_done`), and `instruction`.
+
+`contextFiles.plans` lists existing plan documents under the change's `plans/` directory. When `.openspec.yaml` has version fields, `apply` also returns `planningVersions`. A stale or incomplete plan sets `state` to `blocked` and `blockedByPlan` to `true`. The task list and progress still reflect the schema's tracking files.
+
+The planning skills use `openspec change-version <spec|plan> --change <id> --expected-spec-version <version>` to record versions. `spec` advances the current revision. `plan` records a plan for the expected revision once both plan documents exist. Use `0` for an unversioned change. A different current version causes the write to fail.
 
 `create` needs no change. It prints the project context, and with `--json` returns `context` (when there is any), `root`, and the lifecycle fields below. With no OpenSpec root it exits 1 and the JSON carries `"root": null` with a `status` diagnostic.
 

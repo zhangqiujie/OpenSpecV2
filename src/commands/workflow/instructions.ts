@@ -60,6 +60,7 @@ import { parseLocatedTaskLines, type ParsedTask } from '../../utils/task-progres
 import { loadChangePreset, METADATA_FILENAME } from '../../utils/change-metadata.js';
 import type { Preset } from '../../core/presets/preset.js';
 import { combineSettings } from '../../core/presets/settings.js';
+import { getMissingPlanDocuments, getPlanFiles, getPlanningVersions } from '../../core/coding-plan.js';
 
 // -----------------------------------------------------------------------------
 // Types
@@ -559,6 +560,10 @@ export async function generateApplyInstructions(
     projectConfig: options.projectConfig,
   });
   const changeDir = context.changeDir;
+  const planningVersions = getPlanningVersions(context.metadata);
+  const versionMismatch = planningVersions !== undefined && planningVersions.specVersion !== planningVersions.planVersion;
+  const missingPlanDocuments = planningVersions && !versionMismatch ? getMissingPlanDocuments(changeDir) : [];
+  const blockedByPlan = versionMismatch || missingPlanDocuments.length > 0;
 
   // Get the full schema to access the apply phase configuration
   const schema = loadSchemaFromDir(context.schemaDir);
@@ -604,6 +609,10 @@ export async function generateApplyInstructions(
       contextFiles[artifact.id] = outputs;
     }
   }
+  const planFiles = getPlanFiles(changeDir);
+  if (planFiles.length > 0) {
+    contextFiles.plans = [...new Set([...(contextFiles.plans ?? []), ...planFiles])];
+  }
 
   // Parse every concrete file matched by apply.tracks. A tracking path may be
   // a glob owned by an artifact with any ID, so treating it as one literal
@@ -640,7 +649,13 @@ export async function generateApplyInstructions(
   let state: ApplyInstructions['state'];
   let instruction: string;
 
-  if (missingArtifacts.length > 0) {
+  if (blockedByPlan && planningVersions) {
+    state = 'blocked';
+    const reason = versionMismatch
+      ? `The coding plan is out of date (spec-version ${planningVersions.specVersion}, plan-version ${planningVersions.planVersion}).`
+      : `The coding plan is missing documents: ${missingPlanDocuments.join(', ')}.`;
+    instruction = `Cannot apply this change yet. ${reason}\nRun the openspec-coding-plan skill for "${changeName}", then retry Apply.`;
+  } else if (missingArtifacts.length > 0) {
     state = 'blocked';
     const chain =
       missingPrerequisites.length > missingArtifacts.length
@@ -715,6 +730,8 @@ export async function generateApplyInstructions(
     schemaName: context.schemaName,
     ...(context.preset ? { preset: context.preset.name } : {}),
     contextFiles,
+    ...(planningVersions ? { planningVersions } : {}),
+    ...(blockedByPlan ? { blockedByPlan: true as const } : {}),
     progress: { total, complete, remaining },
     tasks,
     taskTrackingConfigured: tracksFile !== null,
@@ -761,14 +778,14 @@ export async function applyInstructionsCommand(options: ApplyInstructionsOptions
     // and operation guidance for this command.
     const { projectConfig, references } = await loadRootConfigContext(root);
     const preset = loadChangePreset(getChangeDir(planningHome, changeName), projectRoot);
-    const instructions: ApplyInstructions = {
-      ...(await generateApplyInstructions(projectRoot, changeName, options.schema, {
-        planningHome,
-        references,
-        projectConfig,
-      })),
-      ...loadOperationLifecycle(root, 'apply', process.cwd(), preset),
-    };
+    const instructions = await generateApplyInstructions(projectRoot, changeName, options.schema, {
+      planningHome,
+      references,
+      projectConfig,
+    });
+    if (!instructions.blockedByPlan) {
+      Object.assign(instructions, loadOperationLifecycle(root, 'apply', process.cwd(), preset));
+    }
 
     spinner?.stop();
 

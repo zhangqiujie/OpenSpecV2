@@ -826,6 +826,24 @@ program
     }
   });
 
+program
+  .command('change-version <kind>')
+  .description('Record the spec or coding plan version for an active change')
+  .requiredOption('--change <id>', 'Change name')
+  .requiredOption('--expected-spec-version <version>', 'Spec version read before planning (0 for an unversioned change)')
+  .option('--json', 'Output as JSON')
+  .option('--store <id>', STORE_OPTION_DESCRIPTION)
+  .addOption(hiddenStorePathOption())
+  .action(async (kind: string, options: import('../commands/workflow/change-version.js').ChangeVersionOptions) => {
+    try {
+      const { changeVersionCommand } = await import('../commands/workflow/change-version.js');
+      await changeVersionCommand(kind, options);
+    } catch (error) {
+      await failWithError(error, { enabled: options.json, fallbackCode: 'change_version_error' });
+      process.exit(1);
+    }
+  });
+
 // Instructions command
 program
   .command('instructions [artifact]')

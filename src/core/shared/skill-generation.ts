@@ -9,6 +9,7 @@ import {
   getNewChangeSkillTemplate,
   getContinueChangeSkillTemplate,
   getApplyChangeSkillTemplate,
+  getCodingPlanSkillTemplate,
   getUpdateChangeSkillTemplate,
   getFfChangeSkillTemplate,
   getSyncSpecsSkillTemplate,
@@ -23,6 +24,7 @@ import {
   getOpsxNewCommandTemplate,
   getOpsxContinueCommandTemplate,
   getOpsxApplyCommandTemplate,
+  getOpsxCodingPlanCommandTemplate,
   getOpsxUpdateCommandTemplate,
   getOpsxFfCommandTemplate,
   getOpsxSyncCommandTemplate,
@@ -85,6 +87,7 @@ function allSkillTemplates(): SkillTemplateEntry[] {
     { template: getNewChangeSkillTemplate(), dirName: 'openspec-new-change', workflowId: 'new' },
     { template: getContinueChangeSkillTemplate(), dirName: 'openspec-continue-change', workflowId: 'continue' },
     { template: getApplyChangeSkillTemplate(), dirName: 'openspec-apply-change', workflowId: 'apply' },
+    { template: getCodingPlanSkillTemplate(), dirName: 'openspec-coding-plan', workflowId: 'coding-plan' },
     { template: getUpdateChangeSkillTemplate(), dirName: 'openspec-update-change', workflowId: 'update' },
     { template: getFfChangeSkillTemplate(), dirName: 'openspec-ff-change', workflowId: 'ff' },
     { template: getSyncSpecsSkillTemplate(), dirName: 'openspec-sync-specs', workflowId: 'sync' },
@@ -108,6 +111,7 @@ export function getCommandTemplates(workflowFilter?: readonly string[]): Command
     { template: getOpsxNewCommandTemplate(), id: 'new' },
     { template: getOpsxContinueCommandTemplate(), id: 'continue' },
     { template: getOpsxApplyCommandTemplate(), id: 'apply' },
+    { template: getOpsxCodingPlanCommandTemplate(), id: 'coding-plan' },
     { template: getOpsxUpdateCommandTemplate(), id: 'update' },
     { template: getOpsxFfCommandTemplate(), id: 'ff' },
     { template: getOpsxSyncCommandTemplate(), id: 'sync' },
@@ -166,7 +170,7 @@ metadata:
   author: ${template.metadata?.author || 'openspec'}
   version: "${template.metadata?.version || '1.0'}"
   generatedBy: "${generatedByVersion}"
-${template.metadata?.references ? `  references: "${template.metadata.references}"\n` : ''}---
+${template.metadata?.references ? `  references: "${template.metadata.references}"\n` : ''}${template.metadata?.scripts ? `  scripts: "${template.metadata.scripts}"\n` : ''}---
 
 ${instructions}
 `;
@@ -174,12 +178,11 @@ ${instructions}
 
 /**
  * Every file of one skill, by path inside the skill's folder: SKILL.md, and
- * `references/<file>` for each reference the template carries.
+ * each reference and script the template carries.
  *
  * SKILL.md's frontmatter gets `metadata.references`: the first 12 hex digits
- * of a SHA-256 over every reference file. Some checks, such as a tool's
- * version status, compare SKILL.md alone, so this is how a release that
- * changes only a reference still makes the skill look out of date.
+ * of a SHA-256 over the references. Scripts have their own digest. Some checks
+ * compare SKILL.md alone, so a change to either set marks the skill out of date.
  */
 export function generateSkillFiles(
   template: SkillTemplate,
@@ -188,15 +191,28 @@ export function generateSkillFiles(
 ): Map<string, string> {
   const files = new Map<string, string>();
   const references = Object.entries(template.references ?? {});
-  if (!references.length) {
+  const scripts = Object.entries(template.scripts ?? {});
+  if (!references.length && !scripts.length) {
     return files.set('SKILL.md', generateSkillContent(template, generatedByVersion, transformInstructions));
   }
-  const digest = createHash('sha256');
-  for (const [file, text] of references) {
-    const content = transformInstructions ? transformInstructions(text) : text;
-    files.set(`references/${file}`, content);
-    digest.update(`${file}\n${content}\n`);
+  const metadata = { ...template.metadata };
+  if (references.length) {
+    const digest = createHash('sha256');
+    for (const [file, text] of references) {
+      const content = transformInstructions ? transformInstructions(text) : text;
+      files.set(`references/${file}`, content);
+      digest.update(`${file}\n${content}\n`);
+    }
+    metadata.references = digest.digest('hex').slice(0, 12);
   }
-  const skill = { ...template, metadata: { ...template.metadata, references: digest.digest('hex').slice(0, 12) } };
+  if (scripts.length) {
+    const digest = createHash('sha256');
+    for (const [file, content] of scripts) {
+      files.set(`scripts/${file}`, content);
+      digest.update(`${file}\n${content}\n`);
+    }
+    metadata.scripts = digest.digest('hex').slice(0, 12);
+  }
+  const skill = { ...template, metadata };
   return new Map([['SKILL.md', generateSkillContent(skill, generatedByVersion, transformInstructions)], ...files]);
 }

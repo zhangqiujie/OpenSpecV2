@@ -6,12 +6,13 @@ A profile is your preference for which OpenSpec workflows (the [skills](../start
 
 ## The core set
 
-The `core` profile installs six workflows, covering the whole loop from idea to archive:
+The `core` profile installs seven workflows, covering the whole loop from idea to archive:
 
 | Workflow | What it's for |
 |---|---|
 | [`explore`](../reference/skills.md#openspec-explore) | Think through an idea before it becomes a change proposal |
 | [`propose`](../reference/skills.md#openspec-propose) | Create a change proposal and generate all its planning artifacts in one step |
+| [`coding-plan`](../reference/skills.md#openspec-coding-plan) | Design the implementation and plan the code changes and tests |
 | [`apply`](../reference/skills.md#openspec-apply-change) | Implement a change proposal's tasks |
 | [`update`](../reference/skills.md#openspec-update-change) | Revise a change proposal's existing planning artifacts |
 | [`sync`](../reference/skills.md#openspec-sync-specs) | Merge a change proposal's spec updates into `specs/` without archiving it |
@@ -40,7 +41,7 @@ To change the set, run the interactive picker:
 openspec config profile
 ```
 
-The picker lists all twelve workflows as checkboxes, with the installed ones checked. Any selection that isn't exactly the core six is saved as the `custom` profile, so you can also uncheck core workflows you don't use.
+The picker lists all thirteen workflows as checkboxes, with the installed ones checked. Any selection that differs from the core set is saved as the `custom` profile.
 
 ## Delivery (retired in 2.0)
 

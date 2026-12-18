@@ -254,6 +254,18 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
     ],
   },
   {
+    name: 'change-version',
+    description: 'Record the spec or coding plan version for an active change',
+    acceptsPositional: true,
+    positionals: [{ name: 'kind' }],
+    flags: [
+      { name: 'change', description: 'Change name', takesValue: true },
+      { name: 'expected-spec-version', description: 'Spec version read before planning', takesValue: true },
+      COMMON_FLAGS.json,
+      COMMON_FLAGS.store,
+    ],
+  },
+  {
     name: 'instructions',
     description: 'Output enriched instructions for artifacts, create, apply, or archive',
     acceptsPositional: true,

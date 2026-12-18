@@ -18,6 +18,8 @@ export interface SkillTemplate {
    * `openspec update` reinstalls the whole skill.
    */
   references?: Record<string, string>;
+  /** Scripts installed beside the skill under `scripts/`. */
+  scripts?: Record<string, string>;
 }
 
 export interface CommandTemplate {

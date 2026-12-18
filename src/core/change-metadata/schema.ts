@@ -30,6 +30,8 @@ export const CHANGE_METADATA_KNOWN_KEYS = [
   'skip_specs',
   'retire_capabilities',
   'preset',
+  'spec-version',
+  'plan-version',
 ] as const;
 
 export type ChangeMetadataKnownKey = (typeof CHANGE_METADATA_KNOWN_KEYS)[number];
@@ -64,6 +66,8 @@ export const ChangeMetadataSchema = z.object({
   // tree - only from git - so it is the author's call, not an inference from the
   // shape of a delta.
   retire_capabilities: z.boolean().optional(),
+  'spec-version': z.int().positive().optional(),
+  'plan-version': z.int().nonnegative().optional(),
 }).superRefine((metadata, ctx) => {
   if (metadata.schema === undefined && metadata.preset === undefined) {
     ctx.addIssue({ code: 'custom', path: ['schema'], message: 'schema or preset is required' });

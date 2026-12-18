@@ -53,6 +53,7 @@ When the user asks for work, find the row that matches, then use that skill and 
 | write the next artifact of a change | `openspec-continue-change` |
 | write every remaining artifact of a change at once | `openspec-ff-change` |
 | revise the plan of an existing change | `openspec-update-change` |
+| analyze the code and design the implementation plan for a change | `openspec-coding-plan` |
 | implement the tasks of a change | `openspec-apply-change` |
 | check the code against a change before archiving it | `openspec-verify-change` |
 | update the main specs from a change and keep the change open | `openspec-sync-specs` |

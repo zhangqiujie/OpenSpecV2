@@ -228,5 +228,21 @@ describe('skill-generation', () => {
       expect(one.get('SKILL.md')).toMatch(/\n {2}references: "[0-9a-f]{12}"\n---\n/);
       expect(one.get('SKILL.md')).not.toBe(two.get('SKILL.md'));
     });
+
+    it('preserves script text and changes the skill digest when only a script changes', () => {
+      const one = generateSkillFiles(
+        { ...template, scripts: { 'example.mjs': 'console.log("example");\n' } },
+        '1.0.0',
+        (text) => text.toUpperCase()
+      );
+      const two = generateSkillFiles(
+        { ...template, scripts: { 'example.mjs': 'console.log("updated");\n' } },
+        '1.0.0',
+        (text) => text.toUpperCase()
+      );
+      expect(one.get('scripts/example.mjs')).toBe('console.log("example");\n');
+      expect(one.get('SKILL.md')).toMatch(/\n {2}scripts: "[0-9a-f]{12}"\n---\n/);
+      expect(one.get('SKILL.md')).not.toBe(two.get('SKILL.md'));
+    });
   });
 });

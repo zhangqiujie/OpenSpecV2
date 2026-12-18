@@ -23,8 +23,7 @@ const CONTINUE_DEFERRED =
 const CONTINUE_FRONTIER =
   'create missing artifacts in a separate step';
 
-const APPLY_DELTA_HANDOFF =
-  'tell the user which implementation tasks need revisiting';
+const RECORD_SPEC_VERSION = `   - After the confirmed revisions have been written, run \`openspec change-version spec --change "<name>" --expected-spec-version <captured-version> --json\` with the selected store. Use the spec version captured in step 2. Advance the spec version once when any planning artifact changed. Keep the current version for a coherence check with no edits or when every revision was rejected. If recording fails, report the error and resolve it before recommending Apply.`;
 
 const RECONCILE_IMPLEMENTATION_TASKS = `   - When a requirement or scenario changes expected behavior, compare the old and revised behavior. For a behavior change or a direct revision to implementation work, inspect the affected code entry points in the implementation checkout and the tests that exercise them. Identify missing coverage or an entry point you cannot confirm. Keep this investigation read-only.
    - When reconciling implementation tasks, use \`openspec instructions apply --change "<name>" --json\` with the selected store, if any, to find the schema-tracked tasks. Match existing tasks using their description, \`sourcePath\`, and \`line\`. For additions, resolve the schema's \`apply.tracks\` against the existing artifact paths from step 2. Edit only tracking files in those paths. If no tracking file is configured, or the target file is missing, unreadable, or ambiguous, report the work and the gap in the handoff. Use the missing-artifact guidance when applicable.
@@ -79,6 +78,7 @@ ${CONTINUE_SCOPE_NOTE}
    openspec status --change "<name>" --json
    \`\`\`
    Parse the JSON to understand current state. The response includes:
+   - \`planningVersions.specVersion\`: capture this value for step 5, or use \`0\` if absent.
    - \`schemaName\`: The workflow schema being used (e.g., "spec-driven")
    - \`artifacts\`: Array of artifacts with their status ("done", "skipped", "ready", "blocked")
    - \`isPlanningComplete\`: Boolean indicating if all planning artifacts are complete. Older CLI versions expose the same value as \`isComplete\`.
@@ -116,11 +116,12 @@ ${CONFIRM_TASK_REVISIONS}
      openspec instructions "<artifact-id>" --change "<name>" --json
      \`\`\`
 
+${RECORD_SPEC_VERSION}
+
 6. **Point to the next step (guidance only - NEVER act on it)**
    - Artifacts with empty \`existingOutputPaths\` and status \`ready\` or \`blocked\` -> ${CONTINUE_NEXT_STEP}.
-   - Confirmed pending implementation tasks -> recommend \`/opsx:apply <name>\` to carry the revision into code.
-   - Change already implemented (tasks checked off / already applied) -> the code may no longer match the revised plan; ${APPLY_DELTA_HANDOFF}.
-   - Everything done and implemented, with all task changes resolved -> ${ARCHIVE_HANDOFF}
+   - Spec version advanced -> report the affected implementation tasks and recommend \`/opsx:coding-plan <name>\` before Apply.
+   - Everything done and implemented, with all task changes resolved and a current coding plan when versioning is enabled -> ${ARCHIVE_HANDOFF}
 
 **Output**
 
@@ -182,6 +183,7 @@ ${CONTINUE_SCOPE_NOTE}
    openspec status --change "<name>" --json
    \`\`\`
    Parse the JSON to understand current state. The response includes:
+   - \`planningVersions.specVersion\`: capture this value for step 5, or use \`0\` if absent.
    - \`schemaName\`: The workflow schema being used (e.g., "spec-driven")
    - \`artifacts\`: Array of artifacts with their status ("done", "skipped", "ready", "blocked")
    - \`isPlanningComplete\`: Boolean indicating if all planning artifacts are complete. Older CLI versions expose the same value as \`isComplete\`.
@@ -219,11 +221,12 @@ ${CONFIRM_TASK_REVISIONS}
      openspec instructions "<artifact-id>" --change "<name>" --json
      \`\`\`
 
+${RECORD_SPEC_VERSION}
+
 6. **Point to the next step (guidance only - NEVER act on it)**
    - Artifacts with empty \`existingOutputPaths\` and status \`ready\` or \`blocked\` -> ${CONTINUE_NEXT_STEP}.
-   - Confirmed pending implementation tasks -> recommend \`/opsx:apply <name>\` to carry the revision into code.
-   - Change already implemented (tasks checked off / already applied) -> the code may no longer match the revised plan; ${APPLY_DELTA_HANDOFF}.
-   - Everything done and implemented, with all task changes resolved -> ${ARCHIVE_HANDOFF}
+   - Spec version advanced -> report the affected implementation tasks and recommend \`/opsx:coding-plan <name>\` before Apply.
+   - Everything done and implemented, with all task changes resolved and a current coding plan when versioning is enabled -> ${ARCHIVE_HANDOFF}
 
 **Output**
 

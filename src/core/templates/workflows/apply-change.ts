@@ -5,6 +5,8 @@
  * templates file into workflow-focused modules.
  */
 import type { SkillTemplate, CommandTemplate } from '../types.js';
+import { ATTACH_CODE_QUALITY_SCRIPT } from './apply-code-quality-script.js';
+import { APPLY_CODE_QUALITY_REFERENCES } from './apply-code-quality.js';
 import { STORE_SELECTION_GUIDANCE } from './store-selection.js';
 import { PROJECT_ROOT_GUARD } from './project-root.js';
 
@@ -15,16 +17,24 @@ const BLOCKED_STATE_HANDOFF =
 const ARCHIVE_HANDOFF =
   'Review the completed work, then ask to archive this change.';
 
+const CODE_QUALITY_SCRIPT = 'attach-code-quality.mjs';
+
+const READ_CODE_QUALITY_GUIDES = `
+   - Identify the languages you will edit from the user's instruction, the plan, and the affected source or test files. Use the bundled [language guide loader](scripts/${CODE_QUALITY_SCRIPT}) to add only those guides to the apply response. It accepts one argument per language, such as \`java\`, \`python\`, \`typescript\`, or \`javascript\`.
+
+     \`\`\`bash
+     openspec instructions apply --change "<name>" --json | node "<absolute skill directory>/scripts/${CODE_QUALITY_SCRIPT}" java typescript
+     \`\`\`
+
+     Use the directory containing the active \`SKILL.md\`, and substitute the languages for this change. Carry over the selected store and any schema override. If the latest response is blocked or all done, handle that state as in Step 3. Use the lifecycle actions from Step 3 only.
+
+     Read every path in the enriched \`contextFiles.codeQuality\` before editing code and use those rules alongside the project rules and the change's implementation design. Use the project rules for any \`unsupportedCodeQualityLanguages\`. If the loader reports an unreadable guide, surface the error before editing that language. If a later task introduces another language, load and read its guide before editing it.`;
+
 /**
  * The apply workflow instructions, authored once and rendered by both the
- * skill and command surfaces. The surfaces are intentionally distinct, but
- * they differ only in how they are invoked — the generation transformers
- * rewrite the canonical `/opsx:<id>` tokens per surface downstream (see
- * command-references.ts). The instruction text itself is shared, so the two
- * cannot silently drift. Should a surface ever need genuinely different
- * wording, add a parameter here and pass it from that surface's template.
+ * skill and command surfaces. The skill also loads its bundled language guides.
  */
-export function getApplyInstructions(): string {
+export function getApplyInstructions({ includeCodeQualityGuides = false } = {}): string {
   return `Implement tasks from an OpenSpec change.
 
 ${STORE_SELECTION_GUIDANCE}
@@ -60,7 +70,8 @@ ${PROJECT_ROOT_GUARD}
    \`\`\`
 
    This returns:
-   - \`contextFiles\`: artifact ID -> array of concrete file paths (varies by schema - could be proposal/specs/design/tasks or spec/tests/implementation/docs)
+   - \`contextFiles\`: concrete schema artifact paths, plus all available plan documents under \`contextFiles.plans\`
+   - \`planningVersions\` and \`blockedByPlan\` when the change uses versioned planning
    - Progress (total, complete, remaining)
    - Task list with status, source path, and source line
    - Dynamic instruction based on current state
@@ -70,6 +81,7 @@ ${PROJECT_ROOT_GUARD}
    - Optional \`lifecycle\` (\`before\`, \`completed\`, \`handling\`) or \`lifecycleError\`: project lifecycle actions for this run. Older CLIs omit both. When both are absent, skip every lifecycle step below.
 
    **Handle states:**
+   - If \`blockedByPlan\` is true: report the CLI reason, recommend \`/opsx:coding-plan <name>\`, and stop before reading implementation tasks as work to execute. Skip lifecycle actions and edits.
    - If \`state: "blocked"\`: show the message and pause implementation. Skip lifecycle actions.
      - If \`missingArtifacts\` is non-empty: ${BLOCKED_STATE_HANDOFF}
      - Otherwise, follow the CLI instruction to create or repair the schema-configured tracking file from existing planning artifacts. Do not assume another artifact is ready or start implementation while blocked.
@@ -95,14 +107,14 @@ ${PROJECT_ROOT_GUARD}
 
    Read every file path listed under \`contextFiles\` from the apply instructions output.
    The files depend on the schema being used:
-   - **spec-driven**: proposal, specs, design, tasks
+   - **spec-driven**: proposal, specs, design, tasks, and the documents listed under \`plans\`
    - Other schemas: follow the contextFiles from CLI output
 
    Do not copy \`context\` or \`operationGuidance\` verbatim into implementation
    files or planning artifacts unless the user separately asks for that content.
 
    When ready to implement, once per start or resume and before any edits:
-   - If \`lifecycleError\` is present: report its \`issues\` and \`fix\`, and stop before editing anything.
+   - If \`lifecycleError\` is present: report its \`issues\` and \`fix\`, and stop before editing anything.${includeCodeQualityGuides ? READ_CODE_QUALITY_GUIDES : ''}
    - If \`lifecycle.before\` is present: handle it following \`lifecycle.handling\`.
 
 5. **Show current progress**
@@ -121,7 +133,7 @@ ${PROJECT_ROOT_GUARD}
    - Keep changes minimal and focused
    - Before editing, confirm the checkbox at the returned \`sourcePath\` and \`line\` still matches the task description; if it does not, rerun the apply instructions and use the refreshed location
    - Mark the task complete at its returned \`sourcePath\` and \`line\`: \`- [ ]\` → \`- [x]\`
-   - Rerun the apply instructions and confirm that task is now done and progress changed
+   - Rerun the apply instructions and confirm that task is now done and progress changed. If \`blockedByPlan\` is true, stop before starting more work and report that the plan needs refreshing.
    - Continue to next task
 
    Ignore \`lifecycle\` and \`lifecycleError\` on these reruns. Lifecycle actions come only from the Step 3 read.
@@ -226,10 +238,12 @@ export function getApplyChangeSkillTemplate(): SkillTemplate {
   return {
     name: 'openspec-apply-change',
     description: 'Implement tasks from an OpenSpec change. Use when the user wants to start implementing, continue implementation, or work through tasks. Also use when the user says "openspec apply", "opsx apply", or "openspec implement".',
-    instructions: getApplyInstructions(),
+    instructions: getApplyInstructions({ includeCodeQualityGuides: true }),
     license: 'MIT',
     compatibility: 'Requires openspec CLI.',
     metadata: { author: 'openspec', version: '1.0' },
+    references: APPLY_CODE_QUALITY_REFERENCES,
+    scripts: { [CODE_QUALITY_SCRIPT]: ATTACH_CODE_QUALITY_SCRIPT },
   };
 }
 

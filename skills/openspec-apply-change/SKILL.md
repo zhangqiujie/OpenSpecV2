@@ -7,11 +7,13 @@ compatibility: Requires openspec CLI.
 metadata:
   author: openspec
   version: "1.0"
+  references: "ac4d4e791ca9"
+  scripts: "3ef87bb4700f"
 ---
 
 Implement tasks from an OpenSpec change.
 
-**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `lifecycle actions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `openspec status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
+**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `change-version`, `status`, `instructions`, `lifecycle actions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `openspec status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
 
 **Project check:** These steps expect a project that already uses OpenSpec. Before the first step that writes anything (`new change`, `archive`, `sync specs`, or authoring an artifact file), confirm the project has a root: run `openspec list --json` (with `--store <id>` when a store is selected). Read the JSON even if the command exits non-zero.
 
@@ -57,7 +59,8 @@ In both branches, never create the root as a side effect: do not run `openspec i
    ```
 
    This returns:
-   - `contextFiles`: artifact ID -> array of concrete file paths (varies by schema - could be proposal/specs/design/tasks or spec/tests/implementation/docs)
+   - `contextFiles`: concrete schema artifact paths, plus all available plan documents under `contextFiles.plans`
+   - `planningVersions` and `blockedByPlan` when the change uses versioned planning
    - Progress (total, complete, remaining)
    - Task list with status, source path, and source line
    - Dynamic instruction based on current state
@@ -67,6 +70,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - Optional `lifecycle` (`before`, `completed`, `handling`) or `lifecycleError`: project lifecycle actions for this run. Older CLIs omit both. When both are absent, skip every lifecycle step below.
 
    **Handle states:**
+   - If `blockedByPlan` is true: report the CLI reason, recommend `openspec-coding-plan <name>`, and stop before reading implementation tasks as work to execute. Skip lifecycle actions and edits.
    - If `state: "blocked"`: show the message and pause implementation. Skip lifecycle actions.
      - If `missingArtifacts` is non-empty: show the missing artifacts and the recovery step from the CLI’s `instruction` field. Keep the selected store on any follow-up command.
      - Otherwise, follow the CLI instruction to create or repair the schema-configured tracking file from existing planning artifacts. Do not assume another artifact is ready or start implementation while blocked.
@@ -92,7 +96,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
    Read every file path listed under `contextFiles` from the apply instructions output.
    The files depend on the schema being used:
-   - **spec-driven**: proposal, specs, design, tasks
+   - **spec-driven**: proposal, specs, design, tasks, and the documents listed under `plans`
    - Other schemas: follow the contextFiles from CLI output
 
    Do not copy `context` or `operationGuidance` verbatim into implementation
@@ -100,6 +104,15 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
    When ready to implement, once per start or resume and before any edits:
    - If `lifecycleError` is present: report its `issues` and `fix`, and stop before editing anything.
+   - Identify the languages you will edit from the user's instruction, the plan, and the affected source or test files. Use the bundled [language guide loader](scripts/attach-code-quality.mjs) to add only those guides to the apply response. It accepts one argument per language, such as `java`, `python`, `typescript`, or `javascript`.
+
+     ```bash
+     openspec instructions apply --change "<name>" --json | node "<absolute skill directory>/scripts/attach-code-quality.mjs" java typescript
+     ```
+
+     Use the directory containing the active `SKILL.md`, and substitute the languages for this change. Carry over the selected store and any schema override. If the latest response is blocked or all done, handle that state as in Step 3. Use the lifecycle actions from Step 3 only.
+
+     Read every path in the enriched `contextFiles.codeQuality` before editing code and use those rules alongside the project rules and the change's implementation design. Use the project rules for any `unsupportedCodeQualityLanguages`. If the loader reports an unreadable guide, surface the error before editing that language. If a later task introduces another language, load and read its guide before editing it.
    - If `lifecycle.before` is present: handle it following `lifecycle.handling`.
 
 5. **Show current progress**
@@ -118,7 +131,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - Keep changes minimal and focused
    - Before editing, confirm the checkbox at the returned `sourcePath` and `line` still matches the task description; if it does not, rerun the apply instructions and use the refreshed location
    - Mark the task complete at its returned `sourcePath` and `line`: `- [ ]` → `- [x]`
-   - Rerun the apply instructions and confirm that task is now done and progress changed
+   - Rerun the apply instructions and confirm that task is now done and progress changed. If `blockedByPlan` is true, stop before starting more work and report that the plan needs refreshing.
    - Continue to next task
 
    Ignore `lifecycle` and `lifecycleError` on these reruns. Lifecycle actions come only from the Step 3 read.

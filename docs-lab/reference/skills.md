@@ -55,6 +55,7 @@ Invoking a skill by name is always the second case. A project whose `openspec/co
 | [openspec](#openspec) | The router. Ask it anything, and it answers or hands the request to the right skill | Always installed |
 | [openspec-explore](#openspec-explore) | Think through an idea before it becomes a change proposal | Core |
 | [openspec-propose](#openspec-propose) | Create a change proposal with all its planning artifacts in one step | Core |
+| [openspec-coding-plan](#openspec-coding-plan) | Design and plan the implementation in the current codebase | Core |
 | [openspec-apply-change](#openspec-apply-change) | Implement a change proposal's tasks | Core |
 | [openspec-update-change](#openspec-update-change) | Revise a change proposal's plan | Core |
 | [openspec-sync-specs](#openspec-sync-specs) | Merge a change proposal's spec updates into `specs/` | Core |
@@ -96,11 +97,24 @@ Create a change proposal and generate all its planning artifacts in one step.
 |---|---|
 | **Arguments** | A kebab-case name (`add-dark-mode`) or a plain description. Asks if you give neither. |
 | **Creates** | `openspec/changes/<name>/` with every artifact the schema defines, in dependency order (spec-driven: proposal, spec deltas, design, tasks). Never code. |
-| **Response** | The created artifacts, ready for review, and the next step. Stops there; implementation waits for `openspec-apply-change`. |
+| **Response** | The created artifacts and the recorded `spec-version`. After review, run `openspec-coding-plan`. |
+
+## openspec-coding-plan
+
+Plan implementation against the current code and the change's specs. Run this skill after proposing or updating a versioned change.
+
+| File | What it contains |
+|---|---|
+| `plans/implementation-design.md` | Affected entry points, models, interfaces, and which modules own rules or state. |
+| `plans/coding-plan.md` | The order of edits, file scope, task and scenario references, and verification commands. |
+
+Both files live under the selected change. Once they are complete, the skill records the current `spec-version` as `plan-version` in `.openspec.yaml`.
 
 ## openspec-apply-change
 
 Implement a change proposal's tasks, working through the list until done or blocked.
+
+Apply reads the documents under `plans/` as implementation context. For a versioned change, it requires the two coding plan documents and matching versions before implementation. If Update makes the plan stale, rerun `openspec-coding-plan`. Unversioned changes can still apply using their schema artifacts.
 
 | Contract | Description |
 |---|---|
@@ -119,7 +133,7 @@ For a behavior change, the skill checks the affected code entry points and tests
 |---|---|
 | **Arguments** | A change proposal name, optional, plus the revision you want. With no revision stated it runs a coherence review: artifacts checked against each other for contradictions, gaps, and duplication. |
 | **Creates** | Edits artifact files that already exist. One exception: for an artifact written as a glob, such as `specs/**/*.md`, that already has at least one file, it can add a missing companion file once you confirm the path. For an artifact with no files yet, it shows how to create the next ready one with `openspec instructions`. Never code. |
-| **Response** | Shows each proposed revision and writes it only after you confirm, one artifact at a time. Ends with what was revised and the next step; implementation waits for `openspec-apply-change`. |
+| **Response** | Shows each proposed revision and writes it only after you confirm. An update that writes changes advances `spec-version` and hands off to `openspec-coding-plan`. |
 
 ## openspec-sync-specs
 

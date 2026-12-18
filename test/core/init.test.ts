@@ -338,6 +338,7 @@ describe('InitCommand', () => {
       const coreSkillNames = [
         'openspec-propose',
         'openspec-explore',
+        'openspec-coding-plan',
         'openspec-apply-change',
         'openspec-update-change',
         'openspec-sync-specs',
@@ -538,7 +539,7 @@ describe('InitCommand', () => {
         .map(String);
       const summary = logCalls.find((entry) => /^\d+ skills in /.test(entry));
       expect(summary).toBe(
-        '7 skills in .agents/skills/ (also in .claude/skills/, .minimax/skills/)'
+        '8 skills in .agents/skills/ (also in .claude/skills/, .minimax/skills/)'
       );
     });
 
@@ -628,7 +629,7 @@ describe('InitCommand', () => {
         path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
         'utf-8'
       );
-      expect(proposeSkill).toContain('ask me to apply it');
+      expect(proposeSkill).toContain('openspec-coding-plan <name>');
       expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
       expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe('agents\ncodex\nzed\n');
 
@@ -650,7 +651,7 @@ describe('InitCommand', () => {
           path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
           'utf-8'
         );
-        expect(proposeSkill).toContain('ask me to apply it');
+        expect(proposeSkill).toContain('openspec-coding-plan <name>');
         expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
         expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe(
           'antigravity\ncodex\n'
@@ -670,7 +671,7 @@ describe('InitCommand', () => {
         path.join(skillsDir, 'openspec-propose', 'SKILL.md'),
         'utf-8'
       );
-      expect(proposeSkill).toContain('ask me to apply it');
+      expect(proposeSkill).toContain('openspec-coding-plan <name>');
       expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
     });
 
@@ -808,7 +809,7 @@ describe('InitCommand', () => {
         path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md'),
         'utf-8'
       );
-      expect(sharedPropose).toContain('ask me to apply it');
+      expect(sharedPropose).toContain('openspec-coding-plan <name>');
       expect(sharedPropose).not.toMatch(/\$openspec-|\/openspec-/);
     }, 30_000);
 

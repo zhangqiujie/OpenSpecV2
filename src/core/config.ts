@@ -7,6 +7,7 @@ export const OPENSPEC_SKILL_NAMES = [
   'openspec-explore',
   'openspec-new-change',
   'openspec-continue-change',
+  'openspec-coding-plan',
   'openspec-apply-change',
   'openspec-update-change',
   'openspec-ff-change',

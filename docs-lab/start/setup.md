@@ -26,7 +26,7 @@ With the skills on this machine, which is the default:
 OpenSpec Setup Complete
 
 Created: Claude Code
-7 skills in ~/.agents/skills/ for every project on this machine
+8 skills in ~/.agents/skills/ for every project on this machine
 Config: openspec/config.yaml (schema: spec-driven)
 ```
 
@@ -36,7 +36,7 @@ To keep skills in the repo, run `openspec init --scope project` instead. Here’
 OpenSpec Setup Complete
 
 Created: Claude Code
-7 skills in .agents/skills/ (also in .claude/skills/)
+8 skills in .agents/skills/ (also in .claude/skills/)
 Config: openspec/config.yaml (schema: spec-driven)
 ```
 
@@ -101,6 +101,7 @@ These are the OpenSpec workflows, the actions you'll use as you work. Here they 
 ├── openspec/                      ask for anything; it picks the skill
 ├── openspec-explore/              think through an idea first
 ├── openspec-propose/              propose a change
+├── openspec-coding-plan/          design and plan the implementation
 ├── openspec-apply-change/         implement a change's tasks
 ├── openspec-update-change/        revise a change's plan
 ├── openspec-sync-specs/           sync a change's spec updates into specs/
@@ -109,7 +110,7 @@ These are the OpenSpec workflows, the actions you'll use as you work. Here they 
 └── openspec-bulk-archive-change/  archive several changes at once (not included by default)
 ```
 
-This is the default set and two optional workflows, plus the `openspec` router, which comes with every profile. [Profiles](../customize/profiles.md) lists all twelve workflows.
+This is the default set and two optional workflows, plus the `openspec` router, which comes with every profile. [Profiles](../customize/profiles.md) lists all thirteen workflows.
 
 Each skill is written once, here, no matter how many tools you set up. A tool that doesn't read `.agents/skills/` (Claude Code, Kiro, and others) gets a link to each skill in its own folder, such as `.claude/skills/openspec-propose`. Windows project installs use copies that Git can carry to another checkout. [Supported tools](../reference/supported-tools.md#where-skills-go) shows the layout and which tools get links.
 

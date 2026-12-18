@@ -13,15 +13,15 @@ import { ALL_WORKFLOWS, SKILL_WORKFLOWS } from '../../../src/core/profiles.js';
  * returned.
  */
 const WORKFLOW_LISTS: Array<[string, readonly string[]]> = [
-  ['the core set', ['propose', 'explore', 'apply', 'update', 'sync', 'archive']],
-  ['all twelve', ALL_WORKFLOWS],
+  ['the core set', ['propose', 'explore', 'coding-plan', 'apply', 'update', 'sync', 'archive']],
+  ['all thirteen', ALL_WORKFLOWS],
   ['a small custom set', ['explore', 'update']],
 ];
 
 describe('one skill text for every workflow profile', () => {
   const unfiltered = new Map(getSkillTemplates().map((entry) => [entry.dirName, entry]));
 
-  it('covers all twelve workflows and the router without a filter', () => {
+  it('covers all thirteen workflows and the router without a filter', () => {
     expect([...unfiltered.values()].map((entry) => entry.workflowId).sort()).toEqual(
       [...SKILL_WORKFLOWS].sort()
     );
