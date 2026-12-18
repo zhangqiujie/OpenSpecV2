@@ -49,8 +49,7 @@ describe('coding plan version handoff', () => {
   async function writePlan() {
     const plans = path.join(changeRoot, 'plans');
     await fs.mkdir(path.join(plans, 'notes'), { recursive: true });
-    await fs.writeFile(path.join(plans, 'implementation-design.md'), '# Implementation design\n');
-    await fs.writeFile(path.join(plans, 'coding-plan.md'), '# Coding plan\n- [ ] An execution step, outside tracked progress\n');
+    await fs.writeFile(path.join(plans, 'implementation-plan.md'), '# Implementation plan\n- [ ] An execution step, outside tracked progress\n');
     await fs.writeFile(path.join(plans, 'notes', 'interfaces.md'), '# Shared interfaces\n');
   }
 
@@ -82,7 +81,7 @@ describe('coding plan version handoff', () => {
     });
     const plans = await fs.realpath(path.join(changeRoot, 'plans'));
     expect(ready.contextFiles.plans.map((file: string) => path.relative(plans, file))).toEqual([
-      'coding-plan.md', 'implementation-design.md', path.join('notes', 'interfaces.md'),
+      'implementation-plan.md', path.join('notes', 'interfaces.md'),
     ]);
     expect(ready.tasks.every((task: { sourcePath: string }) => task.sourcePath === ready.contextFiles.tasks[0])).toBe(true);
 
@@ -105,14 +104,40 @@ describe('coding plan version handoff', () => {
     expect(metadata).toContain('x-jiraKey: DEMO-123');
   });
 
-  it('can version a legacy plan and blocks if a required plan document is removed', async () => {
+  it('can version an unversioned change and blocks if its implementation plan is removed', async () => {
     await writePlan();
     expect((await record('plan', 0)).exitCode).toBe(0);
-    await fs.rm(path.join(changeRoot, 'plans', 'coding-plan.md'));
+    await fs.rm(path.join(changeRoot, 'plans', 'implementation-plan.md'));
     expect(await apply()).toMatchObject({
       state: 'blocked', blockedByPlan: true, planningVersions: { specVersion: 1, planVersion: 1 },
-      instruction: expect.stringContaining('plans/coding-plan.md'),
+      instruction: expect.stringContaining('plans/implementation-plan.md'),
     });
+  });
+
+  it('requires the unified plan for a previously recorded two-file plan', async () => {
+    await fs.appendFile(path.join(changeRoot, '.openspec.yaml'), 'spec-version: 1\nplan-version: 1\n');
+    const plans = path.join(changeRoot, 'plans');
+    await fs.mkdir(plans);
+    await fs.writeFile(path.join(plans, 'implementation-design.md'), '# Implementation design\n');
+    await fs.writeFile(path.join(plans, 'coding-plan.md'), '# Coding plan\n');
+
+    const blocked = await apply();
+    expect(blocked).toMatchObject({
+      state: 'blocked',
+      blockedByPlan: true,
+      instruction: expect.stringContaining('plans/implementation-plan.md'),
+    });
+    expect(blocked.lifecycle).toBeUndefined();
+    expect((await record('plan', 1)).exitCode).toBe(1);
+
+    await writePlan();
+    expect((await record('plan', 1)).exitCode).toBe(0);
+    const ready = await apply();
+    expect(ready.state).toBe('ready');
+    const planDir = await fs.realpath(plans);
+    expect(ready.contextFiles.plans.map((file: string) => path.relative(planDir, file))).toEqual([
+      'coding-plan.md', 'implementation-design.md', 'implementation-plan.md', path.join('notes', 'interfaces.md'),
+    ]);
   });
 
   it('records versions and reads plan documents in the explicitly selected store', async () => {
@@ -130,7 +155,7 @@ describe('coding plan version handoff', () => {
     const instructions = JSON.parse(fromStore.stdout);
     expect(instructions).toMatchObject({ state: 'ready', planningVersions: { specVersion: 1, planVersion: 1 } });
     expect(instructions.contextFiles.plans).toContain(await fs.realpath(
-      path.join(store, 'openspec', 'changes', change, 'plans', 'coding-plan.md')
+      path.join(store, 'openspec', 'changes', change, 'plans', 'implementation-plan.md')
     ));
   });
 });

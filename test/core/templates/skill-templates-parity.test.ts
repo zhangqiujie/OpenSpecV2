@@ -62,19 +62,19 @@ function specDrivenTitles(): Record<string, string> {
 }
 
 const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
-  getCodingPlanSkillTemplate: '316d31f1976c207570f23ac6285b0e69bce5f0f24037ede41f873190d8adaed7',
-  getOpsxCodingPlanCommandTemplate: '5a43ab946cc3266f9ed506a750e2fa666b066e08e01268eb66e435f7875284b1',
+  getCodingPlanSkillTemplate: 'ac3203cc49a25d9dd9b8c38b4e4dab2eea3f126aba2f59e455b1adb08fb1171a',
+  getOpsxCodingPlanCommandTemplate: 'bf959cd38bd50a6c9a590ec8f35bf9633b18945fe80ceb099c60f3f3afd99bb1',
   getExploreSkillTemplate: 'f42441440f43d54ef0550bed3cf45ee20f5c87e57c8d9833e0b9f7113d8076d9',
   getNewChangeSkillTemplate: '8883c8223caf625d57f2ac213964c0b97217c906152a72c8f504829e8f457668',
   getContinueChangeSkillTemplate: 'f7dde3dbe2de2cafd57fe097f1cb9951f06607e0809fad3feebe40c3acd25937',
-  getApplyChangeSkillTemplate: '6015efaddb2c2cf6d903f2cb68ce6a8dc307c857de109f8a0885cba7f5ba5bf9',
+  getApplyChangeSkillTemplate: '396cab7e817ec25d42d9fe5ec9976ad5bc72acde143d547359ea3951803b97b3',
   getFfChangeSkillTemplate: 'e1ed0a14f69e64db9618efb1470904ebf8e6838f01aafe056d4af9a2d65865cc',
   getSyncSpecsSkillTemplate: '5f5c57caf534800a852f82c43d72678d608eccecb06424e62a56e4e4f2ff5795',
   getOnboardSkillTemplate: '4e56133b1008a798e275ece84fcdb07b04279707a2c6310d1abb904cb3886605',
   getOpsxExploreCommandTemplate: 'f4307d1527f3d169c0983ef4a6e6d64a45d2bc2346baedf5bb8a1a0d52a40491',
   getOpsxNewCommandTemplate: '4460d0218eb68c3c850e09fcb22567d995f2e081517c10d845b1f49b44b25b0a',
   getOpsxContinueCommandTemplate: '18164aec799b4586d090c8ad9a91bb1f89ee70eefaaea1dc5df0a73c67169a6f',
-  getOpsxApplyCommandTemplate: '0980f91a14d0b1c7236466c403cbba352f4fad68114ed6657c03ea73c7b33916',
+  getOpsxApplyCommandTemplate: '410fcdbaee7de985dcc34166825c22c89d7c4610ac2ae4451c4783032a02555c',
   getOpsxFfCommandTemplate: '360eba7c6e6e5378693dd4a239a9b095b3c93ba67967ea95575ff842497e88f1',
   getArchiveChangeSkillTemplate: 'aa24009865791b26d87f25dc4bec69b2132494a2f195c5db7d7bade7a314e343',
   getBulkArchiveChangeSkillTemplate: 'b9d2a36596f13f36c671eed0b6515ad77f04d8d6db61c7143205bc49469c0a2f',
@@ -92,11 +92,11 @@ const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
 };
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
-  'openspec-coding-plan': 'd663a95364e74051a5bc3bf39ac50b30a4568c947ff16c7ffc8d62d099b46c17',
+  'openspec-coding-plan': '7fa2e98aace1c16d8061bf27b1719dd5c5b38d06c57d95dbd0269010278ab790',
   'openspec-explore': '98e6acd1f6a6f121aa7383c30f8f8722307af4c5f23ce2bbe894b07a3fc83436',
   'openspec-new-change': '74de37b41e4e45bc8f9a6256763c23311de0fdf03393ec89c05aca004d1b7d18',
   'openspec-continue-change': 'a260a7bfcabd91f91a79a091c131972689a845262328cc5a9815fc27f05cdfc9',
-  'openspec-apply-change': '7032568a5e8779a5f1a65892a0780b447b80f62d5ea84caf7af3a20ab5c64995',
+  'openspec-apply-change': 'a247849b51391a3ad42ce233a15f9b0eb4b5396871b6110c1008a10ed47f8b04',
   'openspec-ff-change': '7e2f8c6972975b3aed1083b142278d0c62bca87af6268707c36a8727f0113717',
   'openspec-sync-specs': '205534cd1f5fe39424ba0328d9c570a537e3091c0c994b9d60eebd4417a5f12d',
   'openspec-archive-change': 'a4a1e253470e9f4caab973cf2d55fbfe35ab6fc9760ae74be8936b6541c969bb',
@@ -171,7 +171,33 @@ it('hands off planning versions across the four workflow skills', () => {
   const apply = getApplyChangeSkillTemplate().instructions;
   expect(apply.indexOf('If `blockedByPlan` is true')).toBeGreaterThan(0);
   expect(apply.indexOf('If `blockedByPlan` is true')).toBeLessThan(apply.indexOf('**Read context files**'));
-  expect(apply).toContain('Mark the task complete at its returned `sourcePath` and `line`');
+  expect(apply).toContain('returned `sourcePath` and `line`');
+});
+
+it.each([
+  ['skill', getCodingPlanSkillTemplate().instructions, getApplyChangeSkillTemplate().instructions],
+  ['command', getOpsxCodingPlanCommandTemplate().content, getOpsxApplyCommandTemplate().content],
+])('keeps Plan Items and tracked tasks separate in the Apply %s', (_surface, plan, apply) => {
+  expect(plan).toContain('`plans/implementation-plan.md`');
+  const layout = plan.split('## Plan Document Layout\n')[1];
+  expect(layout).toContain('**Spec version:**');
+  expect(layout).toContain('## Architecture Decisions');
+  expect(layout).toContain('## Global Constraints');
+  expect(layout).toContain('## Review Focus');
+  expect(layout).toContain('### Plan Item P1:');
+  expect(layout).toContain('**Tracked tasks:**');
+  expect(layout).toContain('**Execution:** <Main agent or Subagent>');
+  expect(layout).toContain('**Depends on:**');
+  expect(layout).toContain('**Responsibilities and cohesion:**');
+  expect(layout).toContain('**Key types:**');
+  expect(layout).toContain('**Interfaces:**');
+  expect(layout).toContain('**Done when:**');
+  expect(layout).toContain('**Step 1:');
+  expect(apply).toContain('Follow Plan Item dependencies');
+  expect(apply).toContain('Dispatch ready `Subagent` items concurrently when their resolved write paths are disjoint');
+  expect(apply).toContain('planned responsibility boundaries and key types when specified');
+  expect(apply).toContain('Once all mapped Plan Items are integrated and their required checks pass');
+  expect(apply).toContain('The Main agent marks the tracked task complete');
 });
 
 describe('skill templates split parity', () => {

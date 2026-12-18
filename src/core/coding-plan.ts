@@ -19,14 +19,14 @@ export function getPlanningVersions(metadata: ChangeMetadata | undefined): Plann
   return { specVersion: specVersion ?? 0, planVersion: planVersion ?? 0 };
 }
 
-const PLAN_DOCUMENTS = ['plans/implementation-design.md', 'plans/coding-plan.md'];
+export const IMPLEMENTATION_PLAN_PATH = 'plans/implementation-plan.md';
 
 export function getPlanFiles(changeDir: string): string[] {
   return resolveArtifactOutputs(changeDir, 'plans/**/*');
 }
 
-export function getMissingPlanDocuments(changeDir: string): string[] {
-  return PLAN_DOCUMENTS.filter((file) => resolveArtifactOutputs(changeDir, file).length === 0);
+export function hasImplementationPlan(changeDir: string): boolean {
+  return resolveArtifactOutputs(changeDir, IMPLEMENTATION_PLAN_PATH).length > 0;
 }
 
 export async function recordPlanningVersion(input: {
@@ -61,9 +61,8 @@ export async function recordPlanningVersion(input: {
       throw new Error(`Spec version changed from ${expectedSpecVersion} to ${current.specVersion}. Reload the change before recording a version.`);
     }
 
-    if (kind === 'plan') {
-      const missing = getMissingPlanDocuments(changeDir);
-      if (missing.length > 0) throw new Error(`Cannot record the coding plan. Missing documents: ${missing.join(', ')}.`);
+    if (kind === 'plan' && !hasImplementationPlan(changeDir)) {
+      throw new Error(`Cannot record the coding plan. Missing ${IMPLEMENTATION_PLAN_PATH}.`);
     }
 
     const specVersion = kind === 'spec' ? current.specVersion + 1 : Math.max(current.specVersion, 1);

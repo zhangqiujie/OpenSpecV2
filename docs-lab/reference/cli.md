@@ -1519,7 +1519,7 @@ and continues with `outputPath`, `existingOutputPaths`, the full `instruction` a
 
 `contextFiles.plans` lists existing plan documents under the change's `plans/` directory. When `.openspec.yaml` has version fields, `apply` also returns `planningVersions`. A stale or incomplete plan sets `state` to `blocked` and `blockedByPlan` to `true`. The task list and progress still reflect the schema's tracking files.
 
-The planning skills use `openspec change-version <spec|plan> --change <id> --expected-spec-version <version>` to record versions. `spec` advances the current revision. `plan` records a plan for the expected revision once both plan documents exist. Use `0` for an unversioned change. A different current version causes the write to fail.
+The planning skills use `openspec change-version <spec|plan> --change <id> --expected-spec-version <version>` to record versions. `spec` advances the current revision. `plan` records the expected revision once `plans/implementation-plan.md` exists. Use `0` for an unversioned change. A different current version causes the write to fail.
 
 `create` needs no change. It prints the project context, and with `--json` returns `context` (when there is any), `root`, and the lifecycle fields below. With no OpenSpec root it exits 1 and the JSON carries `"root": null` with a `status` diagnostic.
 

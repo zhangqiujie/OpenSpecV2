@@ -103,18 +103,17 @@ Create a change proposal and generate all its planning artifacts in one step.
 
 Plan implementation against the current code and the change's specs. Run this skill after proposing or updating a versioned change.
 
-| File | What it contains |
-|---|---|
-| `plans/implementation-design.md` | Affected entry points, models, interfaces, and which modules own rules or state. |
-| `plans/coding-plan.md` | The order of edits, file scope, task and scenario references, and verification commands. |
+The skill writes `plans/implementation-plan.md` under the selected change. Each Plan Item has an ID such as `P1`, an execution role (`Main agent` or `Subagent`), a write scope, prerequisites, linked tracked tasks or artifacts, and verification. Once the plan is complete, the skill records the current `spec-version` as `plan-version` in `.openspec.yaml`.
 
-Both files live under the selected change. Once they are complete, the skill records the current `spec-version` as `plan-version` in `.openspec.yaml`.
+Each Plan Item names the code that owns the affected rules and state and describes which operations belong together. It also identifies any key types the item reuses, changes, or adds.
 
 ## openspec-apply-change
 
 Implement a change proposal's tasks, working through the list until done or blocked.
 
-Apply reads the documents under `plans/` as implementation context. For a versioned change, it requires the two coding plan documents and matching versions before implementation. If Update makes the plan stale, rerun `openspec-coding-plan`. Unversioned changes can still apply using their schema artifacts.
+Apply reads the documents under `plans/` as implementation context. A versioned change requires `plans/implementation-plan.md` and matching versions before implementation. Run `openspec-coding-plan` if the version is stale or the change still has the earlier split plan. Unversioned changes can still apply using their schema artifacts.
+
+Apply runs ready Subagent Plan Items in parallel when safe delegation is available and their write scopes are disjoint. The Main agent integrates results one at a time. It checks off a tracked task after every linked Plan Item is integrated and the required checks pass.
 
 | Contract | Description |
 |---|---|

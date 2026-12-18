@@ -104,7 +104,7 @@ Tell your agent what needs to change ("the spec is missing the unauthenticated c
 Create the coding plan for add-rate-limiting.
 ```
 
-Review `plans/implementation-design.md` for the affected code entry points and responsibilities. Review `plans/coding-plan.md` for the order of edits and the tests that verify them. The skill records which spec version the two files cover.
+Review `plans/implementation-plan.md` for the affected entry points, responsibilities, order of edits, and tests. The skill records which spec version this plan covers.
 
 ## Step 5: Apply
 
@@ -114,9 +114,9 @@ Apply turns the plan into code. Start a fresh chat session, since implementation
 Apply the add-rate-limiting change.
 ```
 
-The agent checks that the coding plan matches the spec version, reads the plan, and works through `tasks.md`, checking off each task as it lands.
+The agent checks that the plan matches the spec version, then follows the dependencies between Plan Items. The Main agent checks off a task in `tasks.md` after the linked Plan Items are integrated and verified.
 
-- **Interrupted, or out of context?** Open a new session and ask it to apply again. It resumes at the first unchecked task.
+- **Interrupted, or out of context?** Open a new session and ask it to apply again. It checks the existing work and resumes with the ready Plan Items.
 - **Plan turned out wrong?** Update the artifacts, then refresh the coding plan before continuing Apply.
 - **Progress** lives in the `tasks.md` checkboxes. There is no hidden state.
 

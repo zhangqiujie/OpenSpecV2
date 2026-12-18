@@ -5,6 +5,7 @@
  * templates file into workflow-focused modules.
  */
 import type { SkillTemplate, CommandTemplate } from '../types.js';
+import { IMPLEMENTATION_PLAN_PATH } from '../../coding-plan.js';
 import { ATTACH_CODE_QUALITY_SCRIPT } from './apply-code-quality-script.js';
 import { APPLY_CODE_QUALITY_REFERENCES } from './apply-code-quality.js';
 import { STORE_SELECTION_GUIDANCE } from './store-selection.js';
@@ -110,6 +111,8 @@ ${PROJECT_ROOT_GUARD}
    - **spec-driven**: proposal, specs, design, tasks, and the documents listed under \`plans\`
    - Other schemas: follow the contextFiles from CLI output
 
+   Use \`${IMPLEMENTATION_PLAN_PATH}\` as the implementation plan for the current revision when present. Treat prior versions as background. Match each Plan Item ID (such as \`P1\`) to the schema-tracked task references in its \`Tracked tasks\` field and to the requirements in \`Scenarios\`. Confirm that every pending tracked task is mapped and every Plan Item dependency resolves. If the plan and tracked work disagree, report the gap and hand off to \`/opsx:coding-plan <name>\`. For a schema without task tracking, confirm scope against the mapped artifacts. For an earlier plan using task or step headings, use its IDs and task mappings, and execute items without an explicit Subagent role as Main agent work.
+
    Do not copy \`context\` or \`operationGuidance\` verbatim into implementation
    files or planning artifacts unless the user separately asks for that content.
 
@@ -121,20 +124,21 @@ ${PROJECT_ROOT_GUARD}
 
    Display:
    - Schema being used
-   - Progress: "N/M tasks complete"
-   - Remaining tasks overview
+   - Progress: "N/M tracked tasks complete"
+   - Ready Plan Items and their mapped tracked tasks
    - Dynamic instruction from CLI
 
-6. **Implement tasks (loop until done or blocked)**
+6. **Execute Plan Items and update tracked tasks**
 
-   For each pending task:
-   - Show which task is being worked on
-   - Make the code changes required
-   - Keep changes minimal and focused
-   - Before editing, confirm the checkbox at the returned \`sourcePath\` and \`line\` still matches the task description; if it does not, rerun the apply instructions and use the refreshed location
-   - Mark the task complete at its returned \`sourcePath\` and \`line\`: \`- [ ]\` → \`- [x]\`
-   - Rerun the apply instructions and confirm that task is now done and progress changed. If \`blockedByPlan\` is true, stop before starting more work and report that the plan needs refreshing.
-   - Continue to next task
+   **Select work.** Act as the Main agent for scheduling and integration. Follow Plan Item dependencies and execute each item's numbered steps in order. A prerequisite is satisfied after its changes are integrated and its checks pass. This can happen while a linked tracked task is still open. On resume, inspect the current code and rerun the relevant checks to identify verified work. If no remaining item is ready, report the unmet prerequisites. When there is no implementation plan, follow the CLI's pending tasks or the schema's apply instruction and verify each task's required behavior before checking it off.
+
+   **Run independent work in parallel.** Refresh the CLI state before dispatch. The Main agent executes items marked \`Main agent\`. Dispatch ready \`Subagent\` items concurrently when their resolved write paths are disjoint from each other and from other active work, including tests, fixtures, and generated files. Shared contracts must already be agreed and available in the workers' baseline. Give each worker an isolated checkout or equivalent write isolation. Serialize items whose paths or contracts overlap or are uncertain. If delegation or safe isolation is unavailable, the Main agent executes those items sequentially.
+
+   **Assign and verify each item.** Report the Plan Item ID and its mapped tracked task references separately. Give a Subagent the item ID, its write scope, agreed interfaces, planned responsibility boundaries and key types when specified, relevant spec scenarios and language rules, and verification commands. A Subagent implements and verifies its assigned item and reports the actual files changed, check results, and blockers. The Main agent owns shared contracts, lifecycle actions, integration, and any writes to planning files, version metadata, or tracked task checkboxes. If a change would exceed the agreed scope, pause the affected item and reconcile it before integrating.
+
+   **Integrate and record progress.** Rerun the apply instructions before launching or integrating work and reconcile the current tracked task mappings. Follow the state checks in Step 3. If Apply is blocked, stop scheduling and integrating work and report the CLI reason. Review actual diffs against the write scope and any planned responsibility boundaries and type invariants. Preserve existing user changes and integrate one result at a time. Run the item's verification in the implementation checkout and any integrated checks it triggers.
+
+   Once all mapped Plan Items are integrated and their required checks pass, refresh the apply instructions. If Apply is blocked, defer the checkbox update. Confirm the current task description at its returned \`sourcePath\` and \`line\`. The Main agent marks the tracked task complete there: \`- [ ]\` → \`- [x]\`. A tracked task stays open while any linked item or required check is pending. After updating a checkbox, confirm with the CLI that the task is done and progress changed.
 
    Ignore \`lifecycle\` and \`lifecycleError\` on these reruns. Lifecycle actions come only from the Step 3 read.
 
@@ -148,8 +152,8 @@ ${PROJECT_ROOT_GUARD}
 7. **On completion or pause, show status**
 
    Display:
-   - Tasks completed this session
-   - Overall progress: "N/M tasks complete"
+   - Plan Items verified this session and tracked tasks completed
+   - Overall progress: "N/M tracked tasks complete"
    - If all done (the latest apply response has \`state: "all_done"\` on tracked schemas, or implementation finished without pausing on schemas without task tracking): report completion and suggest review or verification as appropriate before archiving. Then, if \`lifecycle.completed\` from Step 3 is present, handle it once following \`lifecycle.handling\`. If \`lifecycleError\` is present, report it and finish.
    - If paused: explain why and wait for guidance. Do not handle \`lifecycle.completed\`.
 
@@ -158,13 +162,11 @@ ${PROJECT_ROOT_GUARD}
 \`\`\`
 ## Implementing: <change-name> (schema: <schema-name>)
 
-Working on task 3/7: <task description>
-[...implementation happening...]
-✓ Task complete
-
-Working on task 4/7: <task description>
-[...implementation happening...]
-✓ Task complete
+Plan Item P1 · Subagent · Tracked task tasks.md#1.1
+Plan Item P2 · Subagent · Tracked task tasks.md#1.1
+✓ P1 verified and integrated
+✓ P2 verified and integrated
+✓ Tracked task tasks.md#1.1 complete
 \`\`\`
 
 **Output On Completion**
@@ -174,7 +176,7 @@ Working on task 4/7: <task description>
 
 **Change:** <change-name>
 **Schema:** <schema-name>
-**Progress:** 7/7 tasks complete ✓
+**Progress:** 7/7 tracked tasks complete ✓
 
 ### Completed This Session
 - [x] Task 1
@@ -192,7 +194,7 @@ before archiving. ${ARCHIVE_HANDOFF}
 
 **Change:** <change-name>
 **Schema:** <schema-name>
-**Progress:** 4/7 tasks complete
+**Progress:** 4/7 tracked tasks complete
 
 ### Issue Encountered
 <description of the issue>
@@ -211,11 +213,11 @@ What would you like to do?
 - If task is ambiguous, pause and ask before implementing
 - If implementation reveals issues, pause and suggest artifact updates
 - Keep code changes minimal and scoped to each task
-- Update task checkbox immediately after completing each task
+- Record completion in the schema-tracked task checkboxes after the linked work and verification pass
 - Pause on errors, blockers, or unclear requirements - don't guess
 - When a task needs work beyond what the spec describes, surface the added scope and pause - never silently narrow, defer, or simplify away specified behavior
 - Only mark a task \`- [x]\` when its specified behavior is fully implemented, not when it is partially done or deferred
-- Use contextFiles from CLI output, don't assume specific file names
+- Read the paths supplied by the CLI and identify the current implementation plan within that context
 - Use each task's sourcePath and line to update its exact checkbox
 - Do not use context or operation guidance as proof that a task is complete
 - Apply relevant project context; report conflicts with controlling workflow inputs

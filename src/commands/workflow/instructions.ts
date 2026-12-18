@@ -60,7 +60,7 @@ import { parseLocatedTaskLines, type ParsedTask } from '../../utils/task-progres
 import { loadChangePreset, METADATA_FILENAME } from '../../utils/change-metadata.js';
 import type { Preset } from '../../core/presets/preset.js';
 import { combineSettings } from '../../core/presets/settings.js';
-import { getMissingPlanDocuments, getPlanFiles, getPlanningVersions } from '../../core/coding-plan.js';
+import { getPlanFiles, getPlanningVersions, hasImplementationPlan, IMPLEMENTATION_PLAN_PATH } from '../../core/coding-plan.js';
 
 // -----------------------------------------------------------------------------
 // Types
@@ -562,8 +562,7 @@ export async function generateApplyInstructions(
   const changeDir = context.changeDir;
   const planningVersions = getPlanningVersions(context.metadata);
   const versionMismatch = planningVersions !== undefined && planningVersions.specVersion !== planningVersions.planVersion;
-  const missingPlanDocuments = planningVersions && !versionMismatch ? getMissingPlanDocuments(changeDir) : [];
-  const blockedByPlan = versionMismatch || missingPlanDocuments.length > 0;
+  const blockedByPlan = planningVersions !== undefined && (versionMismatch || !hasImplementationPlan(changeDir));
 
   // Get the full schema to access the apply phase configuration
   const schema = loadSchemaFromDir(context.schemaDir);
@@ -653,7 +652,7 @@ export async function generateApplyInstructions(
     state = 'blocked';
     const reason = versionMismatch
       ? `The coding plan is out of date (spec-version ${planningVersions.specVersion}, plan-version ${planningVersions.planVersion}).`
-      : `The coding plan is missing documents: ${missingPlanDocuments.join(', ')}.`;
+      : `The coding plan is missing ${IMPLEMENTATION_PLAN_PATH}.`;
     instruction = `Cannot apply this change yet. ${reason}\nRun the openspec-coding-plan skill for "${changeName}", then retry Apply.`;
   } else if (missingArtifacts.length > 0) {
     state = 'blocked';
