@@ -351,6 +351,8 @@ Revise a change's existing planning artifacts and keep them coherent with one an
 - Reads the change's artifacts via `openspec status --change <name> --json`
 - Applies your requested revision, or reviews the artifacts for contradictions if you didn't name one
 - Reconciles the other existing artifacts in any direction (a design edit may ripple back to the proposal)
+- For a behavior change, inspects the affected code entry points and tests, then proposes specific implementation tasks with verification steps
+- Reopens a completed task when a confirmed revision changes its implementation work or verification criteria
 - Confirms every edit with you before writing, one artifact at a time
 - Ends by recommending the next step: `/opsx:continue` (unstarted artifacts), `/opsx:apply` (carry a revised plan into code), or `/opsx:archive` (all done)
 
@@ -367,12 +369,13 @@ You: /opsx:update add-dark-mode - we're storing the theme in a cookie now, not l
 
 AI:  Reading add-dark-mode artifacts...
 
-     The design references localStorage in two places; tasks 1.3 covers
-     localStorage persistence; the proposal doesn't mention storage.
+     ThemeContext reads and writes localStorage. The persistence test checks
+     that a selected theme is restored after a reload. Task 1.3 is complete.
 
      Proposed revisions:
-     1. design.md - swap localStorage decision for cookie storage
-     2. tasks.md - reword task 1.3 to cookie persistence
+     1. design.md - record cookie storage for the theme preference
+     2. tasks.md - reopen task 1.3: read and write the theme cookie in
+        ThemeContext and update the persistence test to verify reloads
 
      Apply revision 1? (design.md)
 ```

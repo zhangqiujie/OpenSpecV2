@@ -113,6 +113,8 @@ Implement a change proposal's tasks, working through the list until done or bloc
 Revise a change proposal's existing planning artifacts and keep them coherent with each
 other.
 
+For a behavior change, the skill checks the affected code entry points and tests before drafting implementation tasks. Each task specifies what to change and how to verify it. If the work or verification criteria of a completed task change, the confirmed task edit resets its checkbox to `- [ ]` so Apply can pick it up.
+
 | Contract | Description |
 |---|---|
 | **Arguments** | A change proposal name, optional, plus the revision you want. With no revision stated it runs a coherence review: artifacts checked against each other for contradictions, gaps, and duplication. |

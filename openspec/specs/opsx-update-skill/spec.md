@@ -120,6 +120,35 @@ The `/opsx:update` skill SHALL keep a change's existing planning artifacts coher
 - **WHEN** the skill finds the change's artifacts already coherent
 - **THEN** it reports the change as coherent and makes no edits
 
+### Requirement: Keep implementation tasks aligned with revised behavior
+
+When a revision changes expected behavior, the update skill SHALL inspect affected implementation entry points and tests before proposing concrete implementation tasks. It SHALL use the schema's existing tracked artifacts and present related spec and task revisions for confirmation.
+
+#### Scenario: Turn a changed scenario into concrete work
+
+- **WHEN** the requested revision changes a requirement or scenario's expected behavior
+- **THEN** the skill compares the old and revised behavior and inspects the affected code entry points and tests in the implementation checkout
+- **AND** each proposed task names the concrete work, the related requirement or scenario, and a test or observable result that verifies completion
+- **AND** the skill revises an existing matching task or adds an unchecked task to an existing tracking file when none covers the work
+- **AND** it reuses any existing task that already covers the revised work
+
+#### Scenario: Reopen a completed task when its work changes
+
+- **WHEN** the user confirms a revision that changes the implementation work or verification criteria of a completed task
+- **THEN** the skill writes the revised task and resets its checkbox to `- [ ]` in the same edit
+- **AND** it rereads the apply instructions, checks that the task is pending, and recommends Apply for the revised work
+
+#### Scenario: Keep completion status for unchanged work
+
+- **WHEN** a revision only changes wording or leaves a task's implementation work and verification criteria unchanged
+- **THEN** the skill preserves that task's checkbox state
+
+#### Scenario: Report an unresolved task revision
+
+- **WHEN** the affected implementation cannot be identified, the schema has no tracking file, or the target tracking artifact is missing, unreadable, or ambiguous
+- **THEN** the skill reports what is unresolved and leaves that task revision unwritten
+- **AND** it defers missing tracking artifacts to the normal artifact creation guidance
+
 ### Requirement: Next-Step Guidance
 
 After applying confirmed revisions (or finding none needed), the `/opsx:update` skill SHALL report where the change stands and recommend the next command, without acting on the recommendation itself.

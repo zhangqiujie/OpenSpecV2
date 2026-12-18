@@ -83,8 +83,8 @@ const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
   getOpsxProposeSkillTemplate: '8b66da1de61661f4098b5d35550a301e4407e83cc27bcf67c3988c8d077d398f',
   getOpsxProposeCommandTemplate: 'b1e8578e652f4840621a7f2bf234ab08fb84272705e8a211122ab4ba88d7249c',
   getFeedbackSkillTemplate: 'dabeb5e825b9349abc8156c3e7b8608f27987912a6d9bf47ef29addde6138133',
-  getUpdateChangeSkillTemplate: 'cce4fa3fbde0e8620269c227402b4b2bbb6c47a6b446e28336b3512ff61aaffb',
-  getOpsxUpdateCommandTemplate: 'fccf064479b2bd1c6dc91c4293486ce807b5e52012334e8925ca5e7fc27d8822',
+  getUpdateChangeSkillTemplate: '08d714fbda9d7d9b9ee74d3ce3b7a555233b3d91224d06111cd58eff1137f4ce',
+  getOpsxUpdateCommandTemplate: '610c6c61c8091628dbcc280332fe23e070809bc5625e5625b3c3dcdb55b6a9f7',
 };
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
@@ -99,7 +99,7 @@ const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
   'openspec-verify-change': '1ab3a0425a960d90f9cb68d1b5b81afaf2510b87d2702758a9fe3acce2272637',
   'openspec-onboard': '298ec8f33eb84d6efd987dbd82742a3daa99c570a3d08654690847a390515fbd',
   'openspec-propose': '4498e9d8a230e700d45f256ea6504fd13cb9da14b972b4a6376f3f7b2aa1e37f',
-  'openspec-update-change': '60f4191a09e416feb1edf9be4ce3d6df9d2ec5c52aea3db4677ba830e02488b9',
+  'openspec-update-change': '35390edd9f629ebe9418d23c61a2c490ac7ae9dee6cf629fb069b24e64943a5e',
   'openspec': '2d417f75ab63839df12fa89db2004ccd41ababba2a0f912e36e0edbc83f138e8',
 };
 
@@ -140,6 +140,23 @@ function stableStringify(value: unknown): string {
 function hash(value: string): string {
   return createHash('sha256').update(value).digest('hex');
 }
+
+describe('update-change implementation task reconciliation', () => {
+  it.each([
+    ['skill', getUpdateChangeSkillTemplate().instructions],
+    ['command', getOpsxUpdateCommandTemplate().content],
+  ])('teaches the %s to trace, revise, and reopen affected tasks', (_surface, text) => {
+    const [reconciliation, handoff] = text.split('5. **Confirm and apply, one artifact at a time**');
+
+    expect(reconciliation).toContain('inspect the affected code entry points in the implementation checkout and the tests that exercise them');
+    expect(reconciliation).toContain('State the concrete code or test change each task calls for');
+    expect(reconciliation).toContain('Add a new unchecked task to an existing tracking file when no task covers the work');
+    expect(reconciliation).toContain('reopen it by changing `- [x]` to `- [ ]` in the same revision');
+    expect(reconciliation).toContain('for unrelated tasks and wording-only edits');
+    expect(handoff).toContain('Clear a completed task\'s checkbox only with the confirmed edit to that task');
+    expect(handoff).toContain('rerun the apply instructions to check that added or reopened tasks are pending');
+  });
+});
 
 describe('skill templates split parity', () => {
   it('preserves all template function payloads exactly', () => {

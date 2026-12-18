@@ -72,6 +72,10 @@ Revise existing artifacts. If an artifact is missing, identify it and show the n
    - Read the artifact(s) the request touches and the change's other existing artifacts.
    - Draft the requested edit in the conversation, not in files. Work out exactly what it changes; step 5 owns every write. Then check every other existing artifact against the drafted edit - in ANY direction: an edit to a later artifact may require revising an earlier one, not only the other way around. Build order is a useful reading order, not a constraint on which artifacts may be revised.
    - Note everything that is now inconsistent, missing, or contradictory.
+   - When a requirement or scenario changes expected behavior, compare the old and revised behavior. For a behavior change or a direct revision to implementation work, inspect the affected code entry points in the implementation checkout and the tests that exercise them. Identify missing coverage or an entry point you cannot confirm. Keep this investigation read-only.
+   - When reconciling implementation tasks, use `openspec instructions apply --change "<name>" --json` with the selected store, if any, to find the schema-tracked tasks. Match existing tasks using their description, `sourcePath`, and `line`. For additions, resolve the schema's `apply.tracks` against the existing artifact paths from step 2. Edit only tracking files in those paths. If no tracking file is configured, or the target file is missing, unreadable, or ambiguous, report the work and the gap in the handoff. Use the missing-artifact guidance when applicable.
+   - State the concrete code or test change each task calls for and how to verify it through a test or observable result. Link the requirement or scenario for traceability. When the evidence is insufficient to name the work, report what is unresolved before proposing a task.
+   - Revise a matching task in place so its work and verification criteria reflect the revised behavior. Add a new unchecked task to an existing tracking file when no task covers the work. If an existing completed task's implementation work or verification criteria change, reopen it by changing `- [x]` to `- [ ]` in the same revision. Keep pending tasks unchecked and keep checkboxes as they are for unrelated tasks and wording-only edits. Reuse an existing task that already covers the revised work to avoid duplicates.
    - Propose revisions to files that already exist (`existingOutputPaths`). If an artifact has no existing output files and status `ready` or `blocked`, note it and show how to create the next ready artifact with `openspec instructions "<artifact-id>" --change "<name>" --json`. Leave `skipped` artifacts untouched; do not treat them as missing or defer them to the continue workflow.
    - A glob artifact (e.g. `specs/**/*.md`) is marked `done` after at least one file matches, and the continue workflow only handles `ready` artifacts. When reconciliation identifies a missing file for a glob artifact whose `existingOutputPaths` is non-empty:
      1. Run `openspec instructions "<artifact-id>" --change "<name>" --json` and use its `instruction` and `template`. Treat `context` and `rules` as constraints; do not copy them into the file. If instructions report `skipped: true`, do not create the file. Read current dependency files from disk; if a required non-skipped dependency is missing, stop and ask the user to restore it first.
@@ -84,6 +88,7 @@ Revise existing artifacts. If an artifact is missing, identify it and show the n
 5. **Confirm and apply, one artifact at a time**
    - This step performs every artifact write in this workflow; no earlier step edits an artifact.
    - Show each proposed revision and why - including the requested edit drafted in step 4. Write only after the user confirms.
+   - Show related spec and task edits together, including the affected entry points and tests and which tasks would be added or reopened. Clear a completed task's checkbox only with the confirmed edit to that task. Before writing an existing task, compare its current text and checkbox with the original values used in the confirmed proposal. If either differs, refresh the task and reconcile the proposed revision before writing. After confirmed task edits, rerun the apply instructions to check that added or reopened tasks are pending. Report any rejected or unresolved task changes in the handoff.
    - If the user rejects a revision, do not write it - leave that artifact unchanged.
    - When a substantial rewrite is needed, get that artifact's rules and template first:
      ```bash
@@ -92,8 +97,9 @@ Revise existing artifacts. If an artifact is missing, identify it and show the n
 
 6. **Point to the next step (guidance only - NEVER act on it)**
    - Artifacts with empty `existingOutputPaths` and status `ready` or `blocked` -> give the CLI command for the next ready artifact.
+   - Confirmed pending implementation tasks -> recommend `openspec-apply-change <name>` to carry the revision into code.
    - Change already implemented (tasks checked off / already applied) -> the code may no longer match the revised plan; tell the user which implementation tasks need revisiting.
-   - Everything done and implemented -> Review the completed work, then ask to archive this change.
+   - Everything done and implemented, with all task changes resolved -> Review the completed work, then ask to archive this change.
 
 **Output**
 
