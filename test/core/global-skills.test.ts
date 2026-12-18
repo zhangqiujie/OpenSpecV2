@@ -132,7 +132,10 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
     const result = await cli(dir, 'init', '--tools', 'codex');
     expect(result.exitCode, result.stderr).toBe(0);
     expect(await globalSkills()).toEqual(['openspec', 'openspec-commit']);
-    expect(await fs.readFile(globalSkill('openspec-commit'), 'utf8')).toContain('`x-jiraKey`');
+    const instructions = await fs.readFile(globalSkill('openspec-commit'), 'utf8');
+    expect(instructions).toContain('`x-jiraKey`');
+    expect(instructions).toContain('continue without asking for one or writing Jira metadata');
+    expect(instructions).toContain("With no valid key, use `git commit -m '<summary>'`");
   });
 
   it('keeps a scripted init in the project when OPENSPEC_SKILLS_SCOPE says so', async () => {

@@ -65,7 +65,7 @@ function specDrivenTitles(): Record<string, string> {
 }
 
 const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
-  getCommitSkillTemplate: '82e41b6a254572847c064763a83bff9eff62349ddc3fe50ac43440d71a5ef0a8',
+  getCommitSkillTemplate: '01b40c4bd9e94a4e01ca24ea5cdd087021674db274c378ac71886f2f9a19e600',
   getCodeReviewSkillTemplate: '6d57ea892ecffe8aa51088b7a15efdddfb44482479e57658875e1d71515cb42c',
   getOpsxCodeReviewCommandTemplate: '9c2e7249b1f32beffd12425ee9a2dac2e99aa14b80269f0f9e0e30fbca5295f9',
   getCodingPlanSkillTemplate: 'fd86870993b5fe1ecc45314fb172753e69d4e5f200f794f0f6fd0230ff25b6e7',
@@ -98,7 +98,7 @@ const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
 };
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
-  'openspec-commit': 'f246761c3af59cb0e48b7adbc0c3c10d8d941af56f5b6e659274f1979a933680',
+  'openspec-commit': '87e506bf5e776926af1c0495338db8c543818a51639ee877809aac24b4982713',
   'openspec-code-review': 'c122695a155657316a4cde0d7ee686c912116e9b22f5b415e1983ba41cfadf4b',
   'openspec-coding-plan': '1ef6aa194a00a1a17bd9071732bca283062b5993dd21eddc483292e57be5c1fb',
   'openspec-explore': 'f5d20351c41edac96f9cbae8393bc90cabf39ca6a92aa9feafb9b3476feca151',

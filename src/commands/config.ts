@@ -210,7 +210,7 @@ export const WORKFLOW_PROMPT_META: Record<string, WorkflowPromptMeta> = {
   },
   commit: {
     name: 'Commit change',
-    description: 'Create a local Git commit with the change’s Jira key',
+    description: 'Create a local Git commit with an optional Jira prefix',
   },
   update: {
     name: 'Update change',

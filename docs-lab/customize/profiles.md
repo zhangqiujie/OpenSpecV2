@@ -33,7 +33,7 @@ Three optional workflows (`new`, `continue`, `ff`) create a change proposal arti
 | [`continue`](../reference/skills.md#openspec-continue-change) | Create the next planning artifact in a change proposal, one at a time |
 | [`ff`](../reference/skills.md#openspec-ff-change) | Create a change proposal and every planning artifact implementation needs, in one pass |
 | [`verify`](../reference/skills.md#openspec-verify-change) | Check that the implementation matches the change proposal's artifacts |
-| [`commit`](../reference/skills.md#openspec-commit) | Create a local Git commit with the change's Jira key |
+| [`commit`](../reference/skills.md#openspec-commit) | Create a local Git commit with an optional Jira prefix |
 | [`bulk-archive`](../reference/skills.md#openspec-bulk-archive-change) | Archive several change proposals at once |
 | [`onboard`](../reference/skills.md#openspec-onboard) | Learn the workflow by doing one real change proposal end to end |
 
