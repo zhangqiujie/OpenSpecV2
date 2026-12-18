@@ -10,6 +10,7 @@ import type { Preset } from '../core/presets/preset.js';
 import { isNodeErrorCode } from '../core/file-state.js';
 import { isSpecsArtifactPath } from '../core/artifact-graph/outputs.js';
 import type { ChangeMetadata } from '../core/change-metadata/index.js';
+import { resolveArtifactLayout, type ArtifactLayout } from '../core/artifact-layout.js';
 
 const DEFAULT_SCHEMA = 'spec-driven';
 
@@ -23,8 +24,8 @@ export interface CreateChangeOptions {
   preset?: Preset;
   /** Default schema to use when no explicit schema or project config is present */
   defaultSchema?: string;
-  /** Directory that should contain the change directories */
-  changesDir?: string;
+  /** Resolved artifact directories, including those of a selected store. */
+  layout?: ArtifactLayout;
   /** Additional metadata to persist in the change's .openspec.yaml */
   metadata?: Partial<Pick<ChangeMetadata, 'goal' | 'affected_areas' | 'initiative'>>;
 }
@@ -182,7 +183,7 @@ export async function createChange(
   // none exists. The config records the PROJECT default schema, never
   // a one-change --schema override.
   const openspecDir = path.join(projectRoot, 'openspec');
-  const changesDir = options.changesDir ?? path.join(openspecDir, 'changes');
+  const { changesDir, specsDir, archiveDir } = options.layout ?? resolveArtifactLayout(projectRoot);
   const changeDir = path.join(changesDir, name);
   await FileSystemUtils.createDirectory(changesDir);
   // Only the caller that creates the change may report a successful scaffold.
@@ -194,8 +195,8 @@ export async function createChange(
     }
     throw error;
   }
-  await FileSystemUtils.createDirectory(path.join(openspecDir, 'specs'));
-  await FileSystemUtils.createDirectory(path.join(openspecDir, 'changes', 'archive'));
+  await FileSystemUtils.createDirectory(specsDir);
+  await FileSystemUtils.createDirectory(archiveDir);
   const configPath = path.join(openspecDir, 'config.yaml');
   const configYmlPath = path.join(openspecDir, 'config.yml');
   if (

@@ -236,7 +236,8 @@ describe('resolveOpenSpecRoot', () => {
 
     expect(root.source).toBe('nearest');
     expect(root.path).toBe(repoRoot);
-    expect(root.changesDir).toBe(path.join(repoRoot, 'openspec', 'changes'));
+    expect(root.changesDir).toBe(path.join(nested, 'docs', 'features'));
+    expect(root.specsDir).toBe(path.join(nested, 'docs', 'specs'));
     expect(root.defaultSchema).toBe('spec-driven');
   });
 

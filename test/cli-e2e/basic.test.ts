@@ -57,13 +57,13 @@ describe('openspec CLI e2e basics', () => {
 
     const gitOptions = { cwd: projectDir, env: { ...process.env, ...env }, stdio: 'pipe' as const };
     execFileSync('git', ['init'], gitOptions);
-    execFileSync('git', ['add', 'openspec'], gitOptions);
+    execFileSync('git', ['add', 'openspec', 'docs'], gitOptions);
     execFileSync('git', ['commit', '-m', 'Initialize OpenSpec'], gitOptions);
     execFileSync('git', ['clone', '--no-local', projectDir, cloneDir], gitOptions);
 
-    expect(await fs.readdir(path.join(cloneDir, 'openspec', 'specs'))).toEqual(['.gitkeep']);
-    expect(await fs.readdir(path.join(cloneDir, 'openspec', 'changes'))).toEqual(['archive']);
-    expect(await fs.readdir(path.join(cloneDir, 'openspec', 'changes', 'archive'))).toEqual(['.gitkeep']);
+    expect(await fs.readdir(path.join(cloneDir, 'docs', 'specs'))).toEqual(['.gitkeep']);
+    expect(await fs.readdir(path.join(cloneDir, 'docs', 'features'))).toEqual(['archive']);
+    expect(await fs.readdir(path.join(cloneDir, 'docs', 'features', 'archive'))).toEqual(['.gitkeep']);
     const changes = await runCLI(['list', '--json'], { cwd: cloneDir, env });
     expectJsonOnlyOutput(changes);
     expect(JSON.parse(changes.stdout).changes).toEqual([]);

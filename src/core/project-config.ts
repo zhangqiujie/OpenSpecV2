@@ -4,6 +4,9 @@ import { isMap, isScalar, isSeq, parseDocument, type Document, type Pair } from 
 import { z } from 'zod';
 
 import { getStoreMetadataPath } from './store/foundation.js';
+import { resolveConfigFilePath } from './project-dir.js';
+
+export { resolveConfigFilePath } from './project-dir.js';
 
 export const OPERATION_IDS = ['apply', 'archive'] as const;
 export type OperationId = (typeof OPERATION_IDS)[number];
@@ -768,16 +771,6 @@ export function readStorePointer(projectRoot: string): StorePointerRead {
   }
 }
 
-/** Shared .yaml/.yml probe used by readProjectConfig and readStorePointer. */
-export function resolveConfigFilePath(projectRoot: string): string | null {
-  const yamlPath = path.join(projectRoot, 'openspec', 'config.yaml');
-  if (existsSync(yamlPath)) {
-    return yamlPath;
-  }
-  const ymlPath = path.join(projectRoot, 'openspec', 'config.yml');
-  return existsSync(ymlPath) ? ymlPath : null;
-}
-
 /** Human rendering of a malformed pointer reason, shared by every surface. */
 export function storePointerProblem(reason: StorePointerMalformed): string {
   switch (reason) {
@@ -825,7 +818,9 @@ export function classifyOpenSpecDir(projectRoot: string): OpenSpecDirClassificat
   const openspecDir = path.join(projectRoot, 'openspec');
   const hasPlanningShape =
     isPlanningDirectorySync(path.join(openspecDir, 'specs')) ||
-    isPlanningDirectorySync(path.join(openspecDir, 'changes'));
+    isPlanningDirectorySync(path.join(openspecDir, 'changes')) ||
+    isPlanningDirectorySync(path.join(projectRoot, 'docs', 'features')) ||
+    isPlanningDirectorySync(path.join(projectRoot, 'docs', 'specs'));
   return { hasPlanningShape, pointer: readStorePointer(projectRoot) };
 }
 

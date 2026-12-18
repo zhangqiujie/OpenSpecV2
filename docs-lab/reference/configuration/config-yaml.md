@@ -11,6 +11,7 @@ Each OpenSpec project keeps its config file at `openspec/config.yaml`, in the pr
 | Key | Type | Required | Effect |
 | --- | --- | --- | --- |
 | `schema` | string | Yes | The workflow schema this project's changes follow |
+| `paths` | map: `features`, `specs` | No | Feature and main spec directories relative to the session |
 | `context` | string | No | Injected into every artifact, apply, and archive |
 | `rules` | map: artifact ID → list of strings | No | Extra rules added to one artifact's built-in guidance |
 | `operations` | map: operation → guidance list | No | Advisory guidance for apply and archive work |
@@ -22,13 +23,29 @@ Each OpenSpec project keeps its config file at `openspec/config.yaml`, in the pr
 
 Invalid fields never fail a command. Each field is validated on its own, and a bad value is dropped with a warning. A file that cannot be read or is not valid YAML is ignored with a warning, except by `openspec validate`, which exits 1 so CI catches it.
 
-Two fields are validated strictly instead: [`lifecycle`](#validation) and [`presets`](#presets).
+[`paths`](#paths), [`lifecycle`](#validation), and [`presets`](#presets) have stricter validation.
 
 What to write in these fields is covered in [Project configuration](../../customize/project-config.md).
 
 ### schema
 
 The workflow schema every change in this project follows. Valid values are `spec-driven` or a schema name the project defines. Run [`openspec schemas`](../cli.md#openspec-schemas) to list the available schema names.
+
+### paths
+
+Configure the feature and main spec directories with `paths.features` and `paths.specs`.
+
+```yaml
+paths:
+  features: docs/features
+  specs: docs/specs
+```
+
+These are the defaults. OpenSpec reads path settings from `openspec/config.yaml` in the session working directory first. The Git root's `openspec/config.yaml` can supply omitted settings. Both sets of paths are relative to the working directory where the CLI runs. Run each skill's OpenSpec commands from the original session directory.
+
+For example, if a session starts in `packages/api/`, the defaults are `packages/api/docs/features/` and `packages/api/docs/specs/`, even when the config file is at the Git root. The archive is `archive/` under the selected features directory. The two configured directories must stay within the session directory and must be separate.
+
+An existing layout at `openspec/changes/` and `openspec/specs/` in the session directory is still recognized when no paths are configured and neither of the default `docs/` directories exists. A selected store uses its own directory layout. Moving files to a new layout is a separate operation.
 
 ### context
 

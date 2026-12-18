@@ -29,10 +29,12 @@ Check an answer against the CLI's own help (\`openspec <command> --help\`) befor
 
 ## Where things live
 
-- \`openspec/specs/<capability>/spec.md\`: how the system behaves today, as requirements with scenarios.
-- \`openspec/changes/<name>/\`: one planned change. Usually \`proposal.md\`, \`specs/\` (the spec updates), \`design.md\` (optional), and \`tasks.md\`.
-- \`openspec/changes/archive/\`: finished changes.
+- \`<planningHome.specsDir>/<capability>/spec.md\`: how the system behaves today, as requirements with scenarios.
+- \`<changeRoot>/\`: one planned change. Usually \`proposal.md\`, \`specs/\` (the spec updates), \`design.md\` (optional), and \`tasks.md\`.
+- \`<planningHome.archiveDir>/\`: finished changes.
 - \`openspec/config.yaml\`: the project's schema, workflow guidance, and linked presets.
+
+Repo-local paths default to \`docs/features\` and \`docs/specs\`, relative to the original session working directory. Configure \`paths.features\` and \`paths.specs\` in that directory's \`openspec/config.yaml\`. The Git root's config can supply omitted settings.
 
 ## Checking things
 
@@ -78,9 +80,9 @@ Use the reference or workflow skill that matches the request.
 
 **How OpenSpec fits together**
 
-- \`openspec/specs/\` says how the system behaves today.
-- \`openspec/changes/<name>/\` holds one planned change: its proposal, spec updates, design and tasks.
-- A change usually goes through propose, coding plan, apply, code review, and archive. Archiving updates the specs and moves the change to \`openspec/changes/archive/\`.
+- The main specs directory says how the system behaves today.
+- \`<changeRoot>/\` holds one planned change: its proposal, spec updates, design and tasks.
+- A change usually goes through propose, coding plan, apply, code review, and archive. Archiving updates the specs and moves the change to \`<planningHome.archiveDir>/\`.
 
 ${ROUTER_PROJECT_ROOT_GUARD}
 
@@ -105,6 +107,7 @@ When the user asks for work, find the row that matches, then use that skill and 
 | analyze the code and design the implementation plan for a change | \`/opsx:coding-plan\` |
 | implement the tasks of a change | \`/opsx:apply\` |
 | review the changed files by Plan Item for spec coverage, code quality, and performance | \`/opsx:code-review\` |
+| create a local Git commit for an OpenSpec change | \`/opsx:commit\` |
 | run the change-wide completeness, correctness, and coherence checks | \`/opsx:verify\` |
 | update the main specs from a change and keep the change open | \`/opsx:sync\` |
 | finish a change and archive it | \`/opsx:archive\` |

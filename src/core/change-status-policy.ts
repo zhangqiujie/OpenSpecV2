@@ -4,6 +4,8 @@ export interface PlanningHomeSummary {
   kind: 'repo';
   root: string;
   changesDir: string;
+  specsDir: string;
+  archiveDir: string;
   defaultSchema: string;
 }
 
@@ -51,6 +53,8 @@ export function summarizePlanningHome(
     kind: planningHome.kind,
     root: planningHome.root,
     changesDir: planningHome.changesDir,
+    specsDir: planningHome.specsDir,
+    archiveDir: planningHome.archiveDir,
     defaultSchema: planningHome.defaultSchema,
   };
 }

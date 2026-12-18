@@ -482,7 +482,7 @@ export class Validator {
             // error that actually names the mistake.
             ...missingHeaderSpecs,
             ...emptySectionSpecs.map((spec) => spec.path),
-          ]))
+          ], options.projectRoot))
         );
       }
     } catch (error) {
@@ -995,7 +995,8 @@ export class Validator {
   private async findArchiveBlockers(
     changeDir: string,
     mainSpecsDir: string,
-    alreadyReportedPaths: string[]
+    alreadyReportedPaths: string[],
+    projectRoot?: string,
   ): Promise<ValidationIssue[]> {
     const alreadyReported = new Set(alreadyReportedPaths);
     // Only ever reaches a generated skeleton's placeholder Purpose, which this
@@ -1005,7 +1006,7 @@ export class Validator {
 
     let updates: Awaited<ReturnType<typeof findSpecUpdates>>;
     try {
-      updates = await findSpecUpdates(changeDir, mainSpecsDir);
+      updates = await findSpecUpdates(changeDir, mainSpecsDir, projectRoot);
     } catch (error) {
       // An incomplete advisory check must not discard the validation report.
       // Source discovery already ran above; archive retains its own path guards.

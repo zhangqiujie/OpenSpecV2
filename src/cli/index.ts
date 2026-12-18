@@ -514,6 +514,7 @@ program
       const mode: 'changes' | 'specs' = options?.specs ? 'specs' : 'changes';
       const sort = options?.sort === 'name' ? 'name' : 'recent';
       await listCommand.execute(root.path, mode, {
+        layout: root,
         sort,
         json: options?.json,
         archived: options?.archived,
@@ -549,7 +550,7 @@ program
         return;
       }
       const viewCommand = new ViewCommand();
-      await viewCommand.execute(root.path);
+      await viewCommand.execute(root.path, root);
     } catch (error) {
       await failWithError(error);
       process.exit(1);

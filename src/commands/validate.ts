@@ -221,7 +221,7 @@ export class ValidateCommand {
     if (choice === 'specs') return this.runBulkValidation(root, { changes: false, specs: true }, opts);
 
     // one
-    const [changes, specs] = await Promise.all([this.listChangeIds(root), getSpecIds(root.path)]);
+    const [changes, specs] = await Promise.all([this.listChangeIds(root), getSpecIds(root.path, root.specsDir)]);
     const items: { name: string; value: { type: ItemType; id: string } }[] = [];
     items.push(...changes.map(id => ({ name: `change/${id}`, value: { type: 'change' as const, id } })));
     items.push(...specs.map(id => ({ name: `spec/${id}`, value: { type: 'spec' as const, id } })));
@@ -244,7 +244,7 @@ export class ValidateCommand {
   }
 
   private async validateDirectItem(root: ResolvedOpenSpecRoot, itemName: string, opts: { typeOverride?: ItemType; strict: boolean; json: boolean }): Promise<void> {
-    const [changes, specs] = await Promise.all([this.listChangeIds(root), getSpecIds(root.path)]);
+    const [changes, specs] = await Promise.all([this.listChangeIds(root), getSpecIds(root.path, root.specsDir)]);
     const isChange = changes.includes(itemName);
     const isSpec = specs.includes(itemName);
 
@@ -315,11 +315,12 @@ export class ValidateCommand {
     root: ResolvedOpenSpecRoot,
     id: string
   ): Promise<{ valid: false; issues: ValidationIssue[] } | undefined> {
-    const nested = await findNestedChangesIn(root.changesDir, id);
+    const nested = await findNestedChangesIn(root.changesDir, id, root.path);
     if (!nested) return undefined;
+    const features = FileSystemUtils.toPosixPath(path.relative(root.path, root.changesDir));
     return {
       valid: false,
-      issues: [{ level: 'ERROR', path: 'file', message: describeNestedChange(nested) }],
+      issues: [{ level: 'ERROR', path: 'file', message: describeNestedChange(nested, features) }],
     };
   }
 
@@ -417,7 +418,7 @@ export class ValidateCommand {
     // bullets below would point at a directory that is not the change (#1846).
     const nestedIssue = issues.some(i => i.message.includes(NESTED_CHANGE_ISSUE_MARKER));
     if (type === 'change' && nestedIssue) {
-      bullets.push('- Move each nested change directly under openspec/changes/, folding the namespace into its name');
+      bullets.push('- Move each nested change directly under the features directory, folding the namespace into its name');
       bullets.push('- Only specs may be nested by domain; change directories are always flat');
     } else if (type === 'change' && conflictIssue) {
       bullets.push('- This change declares skip_specs (no spec deltas): delete the files under specs/, or remove skip_specs from .openspec.yaml if requirements do change');
@@ -479,7 +480,7 @@ export class ValidateCommand {
     }
     const [changeIds, specIds] = await Promise.all([
       scope.changes ? this.listChangeIds(root) : Promise.resolve<string[]>([]),
-      scope.specs ? getSpecIds(root.path) : Promise.resolve<string[]>([]),
+      scope.specs ? getSpecIds(root.path, root.specsDir) : Promise.resolve<string[]>([]),
     ]);
 
     const DEFAULT_CONCURRENCY = 6;

@@ -35,12 +35,12 @@ function instructionFor(artifactId: string): string {
 function mainSpecOperations(instruction: string): string[] {
   return instruction
     .split('\n')
-    .filter(line => /openspec\/specs\/<capability-path>\/spec\.md/.test(line))
+    .filter(line => /<planningHome\.specsDir>\/<capability-path>\/spec\.md/.test(line))
     .filter(line => /\b(edit|Locate)\b/.test(line));
 }
 
 describe('main spec paths in the specs instruction (#1702)', () => {
-  // `planningHome.root` must be a real field whose value, joined with the
+  // `planningHome.specsDir` must be a real field whose value, joined with the
   // literal suffix the instruction spells out, lands on the main spec. A
   // renamed field or a wrong suffix leaves the substitution pointing at nothing.
   describe('the composed path resolves', () => {
@@ -57,26 +57,26 @@ describe('main spec paths in the specs instruction (#1702)', () => {
       tempDirs.push(tempDir);
 
       const capability = 'identity/user-auth';
-      const specDir = path.join(tempDir, 'openspec', 'specs', ...capability.split('/'));
+      const specDir = path.join(tempDir, 'docs', 'specs', ...capability.split('/'));
       fs.mkdirSync(specDir, { recursive: true });
-      fs.mkdirSync(path.join(tempDir, 'openspec', 'changes'), { recursive: true });
+      fs.mkdirSync(path.join(tempDir, 'docs', 'features'), { recursive: true });
       fs.writeFileSync(path.join(specDir, 'spec.md'), '# spec\n');
 
       const planningHome = resolveCurrentPlanningHomeSync({ startPath: tempDir });
-      expect(planningHome.root, 'planningHome has no root field').toBeTypeOf('string');
+      expect(planningHome.specsDir, 'planningHome has no specsDir field').toBeTypeOf('string');
 
       const operations = mainSpecOperations(instructionFor('specs'));
       expect(operations).toHaveLength(2); // Purpose edit and MODIFIED lookup
       for (const operation of operations) {
-        const suffix = operation.match(/<planningHome\.root>\/(\S*?spec\.md)/)?.[1];
+        const suffix = operation.match(/<planningHome\.specsDir>\/(\S*?spec\.md)/)?.[1];
         expect(suffix, `no main-spec path found in: ${operation.trim()}`).toBeDefined();
 
         // Join as path segments rather than substituting into the string. The
         // instruction spells its suffix with forward slashes while
-        // `planningHome.root` carries native separators, so a plain replace would
+        // `planningHome.specsDir` carries native separators, so a plain replace would
         // hand Windows a mixed-separator path and lean on Node accepting it.
         const resolved = path.join(
-          planningHome.root,
+          planningHome.specsDir,
           ...(suffix as string).replace('<capability-path>', capability).split('/')
         );
 

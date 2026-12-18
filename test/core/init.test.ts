@@ -80,11 +80,10 @@ describe('InitCommand', () => {
 
       await initCommand.execute(testDir);
 
-      const openspecPath = path.join(testDir, 'openspec');
-      expect(await directoryExists(openspecPath)).toBe(true);
-      expect(await directoryExists(path.join(openspecPath, 'specs'))).toBe(true);
-      expect(await directoryExists(path.join(openspecPath, 'changes'))).toBe(true);
-      expect(await directoryExists(path.join(openspecPath, 'changes', 'archive'))).toBe(true);
+      expect(await directoryExists(path.join(testDir, 'openspec'))).toBe(true);
+      expect(await directoryExists(path.join(testDir, 'docs', 'specs'))).toBe(true);
+      expect(await directoryExists(path.join(testDir, 'docs', 'features'))).toBe(true);
+      expect(await directoryExists(path.join(testDir, 'docs', 'features', 'archive'))).toBe(true);
     });
 
     it('should create .gitkeep files in empty directories', async () => {
@@ -92,30 +91,28 @@ describe('InitCommand', () => {
 
       await initCommand.execute(testDir);
 
-      const openspecPath = path.join(testDir, 'openspec');
-      expect(await fileExists(path.join(openspecPath, 'specs', '.gitkeep'))).toBe(true);
-      // The archive anchor also keeps its parent changes/ directory in Git.
-      expect(await fileExists(path.join(openspecPath, 'changes', '.gitkeep'))).toBe(false);
-      expect(await fileExists(path.join(openspecPath, 'changes', 'archive', '.gitkeep'))).toBe(true);
+      expect(await fileExists(path.join(testDir, 'docs', 'specs', '.gitkeep'))).toBe(true);
+      // The archive anchor also keeps its parent features/ directory in Git.
+      expect(await fileExists(path.join(testDir, 'docs', 'features', '.gitkeep'))).toBe(false);
+      expect(await fileExists(path.join(testDir, 'docs', 'features', 'archive', '.gitkeep'))).toBe(true);
     });
 
     it('should restore missing directories and anchors in extend mode', async () => {
       const initCommand1 = new InitCommand({ tools: 'claude', force: true });
       await initCommand1.execute(testDir);
 
-      const openspecPath = path.join(testDir, 'openspec');
 
       // Older projects may lose these empty directories when cloned.
-      await fs.rm(path.join(openspecPath, 'specs'), { recursive: true });
-      await fs.rm(path.join(openspecPath, 'changes'), { recursive: true });
+      await fs.rm(path.join(testDir, 'docs', 'specs'), { recursive: true });
+      await fs.rm(path.join(testDir, 'docs', 'features'), { recursive: true });
 
       // Re-run init (triggers extend mode since openspec dir already exists)
       const initCommand2 = new InitCommand({ tools: 'claude', force: true });
       await initCommand2.execute(testDir);
 
-      expect(await fileExists(path.join(openspecPath, 'specs', '.gitkeep'))).toBe(true);
-      expect(await fileExists(path.join(openspecPath, 'changes', '.gitkeep'))).toBe(false);
-      expect(await fileExists(path.join(openspecPath, 'changes', 'archive', '.gitkeep'))).toBe(true);
+      expect(await fileExists(path.join(testDir, 'docs', 'specs', '.gitkeep'))).toBe(true);
+      expect(await fileExists(path.join(testDir, 'docs', 'features', '.gitkeep'))).toBe(false);
+      expect(await fileExists(path.join(testDir, 'docs', 'features', 'archive', '.gitkeep'))).toBe(true);
     });
 
     it('should preserve existing directory anchor contents when re-running init', async () => {
@@ -1485,7 +1482,7 @@ describe('InitCommand - profile and detection features', () => {
 
     expect(installGlobalSkillsMock).toHaveBeenCalledTimes(1);
     expect(installGlobalSkillsMock).toHaveBeenCalledWith(expect.objectContaining({ toolIds: ['claude'] }));
-    expect((await fs.readdir(testDir)).sort()).toEqual(['openspec']);
+    expect((await fs.readdir(testDir)).sort()).toEqual(['docs', 'openspec']);
     expect(selectMock).not.toHaveBeenCalled();
   });
 

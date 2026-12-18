@@ -119,7 +119,7 @@ describe("a project's skills, installed through the skills package", { timeout: 
     }
 
     const change = 'load-language-guides';
-    const changeDir = path.join(dir, 'openspec', 'changes', change);
+    const changeDir = path.join(dir, 'docs', 'features', change);
     await fs.mkdir(changeDir, { recursive: true });
     await Promise.all([
       fs.writeFile(path.join(changeDir, '.openspec.yaml'), 'schema: spec-driven\nskip_specs: true\n'),
@@ -297,13 +297,13 @@ describe("a project's skills, installed through the skills package", { timeout: 
     }
   });
 
-  it('leaves only openspec/ when the project moves to the global skills', async () => {
+  it('keeps only planning directories when the project moves to the global skills', async () => {
     await init();
 
     const result = await cli('init', '--scope', 'global', '--tools', 'claude');
 
     expect(result.exitCode, result.stderr).toBe(0);
-    expect((await fs.readdir(dir)).sort()).toEqual(['openspec']);
+    expect((await fs.readdir(dir)).sort()).toEqual(['docs', 'openspec']);
   });
 
   it('installs the release text in both scopes with no Git and no network', async () => {

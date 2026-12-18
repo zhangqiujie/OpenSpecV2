@@ -10,6 +10,7 @@ import { pruneEmptyParents } from '../released-output-sweep.js';
 import { formatSkillToolList, readListedToolsWithOwnFiles, skillToolListPath } from '../shared-skill-target.js';
 import { expectedSkillFiles, installReleaseSkills, projectSkillText, removeManagedSkills } from '../skill-installer.js';
 import { resolveFormerOwnSkillsDir, resolveSharedSkillsDir, resolveSkillLinkDir, usesSharedSkills } from './skill-paths.js';
+import { isManagedSkillCopy } from './skill-content-equivalence.js';
 
 interface SharedSkillInstallInput {
   projectPath: string;
@@ -52,6 +53,10 @@ function present(dir: string, view: FileView) {
   return view.exists(dir) || view.linkTarget?.(dir) !== undefined;
 }
 
+function managedSkillPresent(folder: string, name: string, view: FileView): boolean {
+  return present(folder, view) && isManagedSkillCopy(name, () => view.read(path.join(folder, 'SKILL.md')));
+}
+
 export function ownSkillFolderNeedsWork(project: string, tool: AIToolOption, wanted: ReadonlySet<string>, view: FileView) {
   const shared = resolveSharedSkillsDir(project);
   const target = resolveSkillLinkDir(project, tool);
@@ -61,7 +66,7 @@ export function ownSkillFolderNeedsWork(project: string, tool: AIToolOption, wan
       const content = readSkill(target, name, view);
       return content === undefined || content !== readSkill(shared, name, view, tool.value);
     }
-    return Boolean(former && present(path.join(former, name), view) &&
+    return Boolean(former && managedSkillPresent(path.join(former, name), name, view) &&
       !(view.linkTarget?.(path.join(former, name)) && !target && wanted.has(name)));
   });
 }
@@ -117,7 +122,7 @@ export async function installSharedSkills(input: SharedSkillInstallInput): Promi
         if (readSkill(dir, name, view) !== projectSkillText(tool, source) || referencesDiffer(dir, name, files.get(name)!, view)) {
           install.add(name);
         }
-      } else if (present(spot, view)) {
+      } else if (managedSkillPresent(spot, name, view)) {
         remove.add(name);
         if (!input.writesToDisk) await ops.removeDirectory(spot, tool);
       }
@@ -165,7 +170,7 @@ export async function installSharedSkills(input: SharedSkillInstallInput): Promi
   for (const dir of legacy) {
     for (const name of OPENSPEC_SKILL_NAMES) {
       const spot = path.join(dir, name);
-      if (!present(spot, view)) continue;
+      if (!managedSkillPresent(spot, name, view)) continue;
       if (contents.has(name) && view.linkTarget?.(spot)) continue;
       await ops.removeDirectory(spot, 'openspec');
     }

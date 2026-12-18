@@ -109,7 +109,7 @@ function printImplicitRootNotice(root: ResolvedOpenSpecRoot): void {
     return;
   }
 
-  const openspecDir = path.dirname(root.changesDir);
+  const openspecDir = path.join(root.path, 'openspec');
   const relative = path.relative(process.cwd(), openspecDir);
   const location = relative && !relative.startsWith('..') ? relative : openspecDir;
 
@@ -119,7 +119,7 @@ function printImplicitRootNotice(root: ResolvedOpenSpecRoot): void {
   );
   console.log(
     chalk.dim(
-      'Run `openspec init` to finish setting this project up, or delete that directory if you meant a different project.'
+      'Run `openspec init` to finish setting this project up.'
     )
   );
 }
@@ -179,7 +179,7 @@ export async function newChangeCommand(name: string | undefined, options: NewCha
       schema: resolvedSchema,
       ...(preset ? { preset } : {}),
       defaultSchema: root.defaultSchema,
-      changesDir: root.changesDir,
+      layout: root,
       metadata: {
         ...(options.goal ? { goal: options.goal } : {}),
       },

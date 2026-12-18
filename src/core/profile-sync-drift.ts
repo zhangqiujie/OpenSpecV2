@@ -11,7 +11,7 @@ import { isToolListed } from './shared-skill-target.js';
 import { ownSkillFolderNeedsWork } from './shared/shared-skill-install.js';
 import { FileSystemUtils } from '../utils/file-system.js';
 import { DISK_VIEW, type FileView } from './file-view.js';
-import { isRedundantLegacyCopy } from './shared/skill-content-equivalence.js';
+import { isManagedSkillCopy, isRedundantLegacyCopy } from './shared/skill-content-equivalence.js';
 import {
   resolveToolSkillsDir,
   toolSupportsSkills,
@@ -30,6 +30,7 @@ export const WORKFLOW_TO_SKILL_DIR: Record<WorkflowId, string> = {
   'coding-plan': 'openspec-coding-plan',
   'apply': 'openspec-apply-change',
   'code-review': 'openspec-code-review',
+  'commit': 'openspec-commit',
   'update': 'openspec-update-change',
   'ff': 'openspec-ff-change',
   'sync': 'openspec-sync-specs',
@@ -137,8 +138,8 @@ export function hasToolProfileOrDeliveryDrift(
     if (desiredWorkflowSet.has(workflow)) continue;
     const dirName = WORKFLOW_TO_SKILL_DIR[workflow];
     const skillDir = path.join(skillsDir, dirName);
-    if (!view.exists(path.join(skillDir, 'SKILL.md'))) continue;
-    return true;
+    const skillFile = path.join(skillDir, 'SKILL.md');
+    if (view.exists(skillFile) && isManagedSkillCopy(dirName, () => view.read(skillFile))) return true;
   }
 
   if (shouldReconcileCommandFilesForTool(toolId) && adapter) {
@@ -180,7 +181,7 @@ function getInstalledWorkflowsForTool(projectPath: string, toolId: string): Work
   for (const workflow of SKILL_WORKFLOWS) {
     const dirName = WORKFLOW_TO_SKILL_DIR[workflow];
     const skillFile = path.join(skillsDir, dirName, 'SKILL.md');
-    if (fs.existsSync(skillFile)) {
+    if (fs.existsSync(skillFile) && isManagedSkillCopy(dirName, () => fs.readFileSync(skillFile, 'utf8'))) {
       installed.add(workflow);
     }
   }

@@ -2,13 +2,13 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { FileSystemUtils } from '../utils/file-system.js';
+import { resolveArtifactLayout, type ArtifactLayout } from './artifact-layout.js';
 
 export type PlanningHomeKind = 'repo';
 
-export interface PlanningHome {
+export interface PlanningHome extends ArtifactLayout {
   kind: PlanningHomeKind;
   root: string;
-  changesDir: string;
   defaultSchema: string;
 }
 
@@ -62,11 +62,11 @@ export function findRepoPlanningRootSync(startPath = process.cwd()): string | nu
   );
 }
 
-function repoPlanningHome(repoRoot: string): PlanningHome {
+function repoPlanningHome(repoRoot: string, sessionDir: string): PlanningHome {
   return {
     kind: 'repo',
     root: repoRoot,
-    changesDir: path.join(repoRoot, 'openspec', 'changes'),
+    ...resolveArtifactLayout(sessionDir),
     defaultSchema: REPO_DEFAULT_SCHEMA,
   };
 }
@@ -79,14 +79,14 @@ export function resolveCurrentPlanningHomeSync(
   const repoRoot = findRepoPlanningRootSync(searchStart);
 
   if (repoRoot) {
-    return repoPlanningHome(repoRoot);
+    return repoPlanningHome(repoRoot, searchStart);
   }
 
   if (options.allowImplicitRepoRoot === false) {
     throw new Error('No OpenSpec planning home found from the current directory.');
   }
 
-  return repoPlanningHome(FileSystemUtils.canonicalizeExistingPath(searchStart));
+  return repoPlanningHome(searchStart, searchStart);
 }
 
 export function getChangeDir(planningHome: PlanningHome, changeName: string): string {

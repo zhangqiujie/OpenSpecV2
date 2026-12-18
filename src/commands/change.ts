@@ -1,3 +1,4 @@
+import { resolveArtifactLayout, type ArtifactLayout } from '../core/artifact-layout.js';
 import { promises as fs } from 'fs';
 import path from 'path';
 import chalk from 'chalk';
@@ -70,19 +71,19 @@ export class ChangeCommand {
 
   // rootPath is set only by root-aware callers (top-level `show`); the
   // deprecated noun-form commands stay cwd-based.
-  constructor(rootPath?: string) {
+  constructor(rootPath?: string, private readonly layout?: ArtifactLayout) {
     this.converter = new JsonConverter();
     this.rootPath = rootPath;
   }
 
   private getChangesPath(): string {
-    return path.join(this.rootPath ?? process.cwd(), 'openspec', 'changes');
+    return (this.layout ?? resolveArtifactLayout(this.rootPath ?? process.cwd())).changesDir;
   }
 
   // Main specs resolve against the same root as changes, so `--diff` reads the
   // selected store's specs rather than whatever sits under the cwd.
   private getSpecsPath(): string {
-    return path.join(this.rootPath ?? process.cwd(), 'openspec', 'specs');
+    return (this.layout ?? resolveArtifactLayout(this.rootPath ?? process.cwd())).specsDir;
   }
 
   /** Gets linked presets ready. Root-aware callers already have. */
@@ -111,7 +112,7 @@ export class ChangeCommand {
     if (!changeName) {
       const canPrompt = isInteractive(options);
       // Offer exactly the changes `show <name>` can resolve.
-      const changes = await getActiveChangeIds(this.rootPath ?? process.cwd());
+      const changes = await getActiveChangeIds(this.rootPath, changesPath);
       if (canPrompt && changes.length > 0) {
         const { select } = await import('@inquirer/prompts');
         const selected = await select({
@@ -156,9 +157,11 @@ export class ChangeCommand {
         // A folder holding nested change directories has no proposal of its
         // own and never will; pointing at `status --change` would send the
         // user down a second dead end (#1846).
-        const nested = await findNestedChangesIn(changesPath, changeName);
+        const project = this.rootPath ?? process.cwd();
+        const nested = await findNestedChangesIn(changesPath, changeName, project);
         if (nested) {
-          throw new Error(describeNestedChange(nested));
+          const features = FileSystemUtils.toPosixPath(path.relative(project, changesPath));
+          throw new Error(describeNestedChange(nested, features));
         }
         throw new Error(
           `Change "${changeName}" has no proposal.md yet. ` +
@@ -298,7 +301,7 @@ export class ChangeCommand {
           // missing main spec is an authoring error, not a new capability.
           // Rendering it as all-additions would hide what archive will reject.
           entry.warning =
-            `No main spec at openspec/specs/${capability}/spec.md, ` +
+            `No main spec at ${FileSystemUtils.toPosixPath(path.relative(this.rootPath ?? process.cwd(), mainSpecPath))}, ` +
             `so MODIFIED requirement "${block.name}" has nothing to diff against`;
         }
 
@@ -438,12 +441,12 @@ export class ChangeCommand {
    * - JSON: array of { id, title, deltaCount, taskStatus }, sorted by id
    */
   async list(options?: { json?: boolean; long?: boolean }): Promise<void> {
-    const changesPath = path.join(process.cwd(), 'openspec', 'changes');
+    const changesPath = this.getChangesPath();
     
     // Same directory-based resolution as `openspec list`, the command this
     // deprecated alias points users at. Every output path below already
     // tolerates a change whose proposal.md is missing or unreadable.
-    const changes = await getActiveChangeIds();
+    const changes = await getActiveChangeIds(this.rootPath, changesPath);
 
     if (options?.json) {
       const changeDetails = await Promise.all(
@@ -524,11 +527,11 @@ export class ChangeCommand {
 
   async validate(changeName?: string, options?: { strict?: boolean; json?: boolean; noInteractive?: boolean }): Promise<void> {
     await this.preparePresets(options?.json);
-    const changesPath = path.join(process.cwd(), 'openspec', 'changes');
+    const changesPath = this.getChangesPath();
     
     if (!changeName) {
       const canPrompt = isInteractive(options);
-      const changes = await getActiveChangeIds();
+      const changes = await getActiveChangeIds(this.rootPath, changesPath);
       if (canPrompt && changes.length > 0) {
         const { select } = await import('@inquirer/prompts');
         const selected = await select({
@@ -563,7 +566,7 @@ export class ChangeCommand {
     const report = await validator.validateChangeDeltaSpecs(changeDir, {
       // Derived from changesPath so the main specs come from the same root the
       // change itself was resolved against.
-      mainSpecsDir: path.join(path.dirname(changesPath), 'specs'),
+      mainSpecsDir: this.getSpecsPath(),
       projectRoot: path.dirname(path.dirname(changesPath)),
     });
     

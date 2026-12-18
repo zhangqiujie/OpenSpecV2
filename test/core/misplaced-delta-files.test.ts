@@ -382,7 +382,7 @@ describe('end to end: a delta written as specs/<capability>.md', () => {
     const cli = (args: string[]) => runCLI(args, { cwd: project, env, timeoutMs: 60_000 });
     expect((await cli(['init', '--tools', 'claude'])).exitCode).toBe(0);
     expect((await cli(['new', 'change', 'add-login'])).exitCode).toBe(0);
-    const dir = path.join(project, 'openspec', 'changes', 'add-login');
+    const dir = path.join(project, 'docs', 'features', 'add-login');
     await write(
       dir,
       ['proposal.md'],
@@ -391,7 +391,7 @@ describe('end to end: a delta written as specs/<capability>.md', () => {
     await write(dir, ['design.md'], '# Design\n\nSession cookies.\n');
     await write(dir, ['tasks.md'], '## 1. Work\n- [x] 1.1 Implement login\n');
     await write(dir, ['specs', ...deltaPath], DELTA);
-    const mainSpec = path.join(project, 'openspec', 'specs', 'user-auth', 'spec.md');
+    const mainSpec = path.join(project, 'docs', 'specs', 'user-auth', 'spec.md');
     return { cli, dir, mainSpec };
   }
 

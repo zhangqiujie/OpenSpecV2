@@ -303,7 +303,7 @@ async function planChanges(
 }> {
   const updated = [];
   const others = [];
-  for (const name of await getActiveChangeIds(root.path)) {
+  for (const name of await getActiveChangeIds(root.path, root.changesDir)) {
     const filePath = path.join(root.changesDir, name, METADATA_FILENAME);
     if (!fs.existsSync(filePath)) {
       // Its schema is the project's default.

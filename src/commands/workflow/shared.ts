@@ -20,6 +20,8 @@ import { isPresetError, PresetError } from '../../core/presets/errors.js';
 import type { Preset } from '../../core/presets/preset.js';
 import type { PlanningVersions } from '../../core/coding-plan.js';
 import { linkedPresetNames, loadLinkedPreset } from '../../core/presets/project.js';
+import { resolveArtifactLayout } from '../../core/artifact-layout.js';
+import { FileSystemUtils } from '../../utils/file-system.js';
 
 // -----------------------------------------------------------------------------
 // Types
@@ -172,7 +174,7 @@ export function getStatusIndicator(status: 'done' | 'skipped' | 'ready' | 'block
  */
 export async function getAvailableChanges(
   projectRoot: string,
-  changesDir = path.join(projectRoot, 'openspec', 'changes')
+  changesDir = resolveArtifactLayout(projectRoot).changesDir
 ): Promise<string[]> {
   const changesPath = changesDir;
   try {
@@ -221,7 +223,7 @@ function validateChangeLookupName(changeName: string): string | undefined {
 export async function validateChangeExists(
   changeName: string | undefined,
   projectRoot: string,
-  changesDir = path.join(projectRoot, 'openspec', 'changes'),
+  changesDir = resolveArtifactLayout(projectRoot).changesDir,
   hints: { newChangeHint?: string } = {}
 ): Promise<string> {
   // Hints must stay pasteable: callers with a selected store pass a
@@ -263,9 +265,9 @@ export async function validateChangeExists(
   // The directory exists but is a namespace folder wrapping nested change
   // directories. Every artifact lookup below it would report "not started" for
   // work that is in fact there, so say what is actually wrong instead (#1846).
-  const nested = await findNestedChangesIn(changesDir, changeName);
+  const nested = await findNestedChangesIn(changesDir, changeName, projectRoot);
   if (nested) {
-    throw new Error(describeNestedChange(nested));
+    throw new Error(describeNestedChange(nested, FileSystemUtils.toPosixPath(path.relative(projectRoot, changesDir))));
   }
 
   return changeName;

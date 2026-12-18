@@ -6,6 +6,17 @@ import {
 
 const OPENSPEC_SKILL_NAME_SET = new Set<string>(OPENSPEC_SKILL_NAMES);
 
+/** Commit also shipped as a standalone skill. A matching folder name alone does not make that copy managed. */
+export function isManagedSkillCopy(name: string, read: () => string): boolean {
+  if (name !== 'openspec-commit') return true;
+  try {
+    const frontmatter = read().match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
+    return frontmatter !== undefined && /^  author: openspec\r?$/m.test(frontmatter);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Converts only known generated dual references in current Codex content back
  * to the direct syntax used by legacy `.codex` output.

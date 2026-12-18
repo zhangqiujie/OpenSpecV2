@@ -40,7 +40,7 @@ export async function gatherRelationshipData(
     registryEntries: registrySnapshot.entries,
   });
 
-  const rootInspection = await inspectOpenSpecRoot(root.path);
+  const rootInspection = await inspectOpenSpecRoot(root.path, root);
 
   return {
     registrySnapshot,

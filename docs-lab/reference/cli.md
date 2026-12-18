@@ -92,7 +92,7 @@ openspec init --scope project --tools claude
 
 - **Integration files**: written in the code repo.
 - **`openspec/config.yaml`**: preserved byte-for-byte.
-- **`openspec/specs/` and `openspec/changes/`**: not created in the code repo.
+- **Local feature and spec directories**: kept in the selected store.
 
 Running init from a subdirectory exits 1 and tells you to run it from the repository root. `--language` also exits 1 because the language belongs in the external store's config. Run init in the store root or edit that config directly.
 
@@ -579,7 +579,7 @@ openspec list --specs            # specs with requirement counts
 openspec list --json             # machine-readable, includes the resolved root
 ```
 
-Rows come from `openspec/changes/` and `openspec/specs/` under the resolved root. The default change listing skips `openspec/changes/archive/`.
+Rows come from the resolved [feature and spec directories](configuration/config-yaml.md#paths). The active change listing skips the archive.
 
 **Options**
 
@@ -641,11 +641,11 @@ With `--archived` or `--all`, every change object includes an `archived` boolean
 
 An empty listing prints `No active changes found.`, `No archived changes found.`, `No changes found.`, or `No specs found.` and still exits 0.
 
-A change is a directory directly under `openspec/changes/`. Unlike specs, changes cannot be nested in a namespace folder. A folder like `changes/mobile/` that only wraps a change (`changes/mobile/refresh-token/`) is listed with the status `not a change`, followed by a warning that names the nested directories. `--json` marks that entry with a `nested` array and adds a top-level `warnings` array. `show`, `status`, `validate` and `archive` refuse the folder with the same message. To fix it, move the change up and fold the namespace into its name:
+A change is a direct child of the features directory, `docs/features/` by default. Unlike specs, changes cannot be nested in a namespace folder. A folder like `features/mobile/` that only wraps a change (`features/mobile/refresh-token/`) is listed with the status `not a change`, followed by a warning that names the nested directories. `--json` marks that entry with a `nested` array and adds a top-level `warnings` array. `show`, `status`, `validate` and `archive` refuse the folder with the same message. To fix it, move the change up and fold the namespace into its name:
 
 ```bash
-mv openspec/changes/mobile/refresh-token openspec/changes/mobile-refresh-token
-rmdir openspec/changes/mobile
+mv docs/features/mobile/refresh-token docs/features/mobile-refresh-token
+rmdir docs/features/mobile
 ```
 
 **Exit codes**
@@ -1151,14 +1151,14 @@ Task status: ✓ Complete
 
 Specs to update:
   api: update
-Applying changes to openspec/specs/api/spec.md:
+Applying changes to docs/specs/api/spec.md:
   + 1 added
 Totals: + 1, ~ 0, - 0, → 0
 Specs updated successfully.
 Change 'add-rate-limit' archived as '2026-08-11-add-rate-limit'.
 ```
 
-The change folder moves whole to `openspec/changes/archive/2026-08-11-add-rate-limit/`, today's date prefixed to its name. Each delta merges into its main spec: the ADDED requirement above was appended to `openspec/specs/api/spec.md`. Without `-y`, archive shows the preview and asks before updating. Declining still archives the change and leaves the specs alone.
+The change folder moves whole to `docs/features/archive/2026-08-11-add-rate-limit/`, today's date prefixed to its name. Each delta merges into its main spec: the ADDED requirement above was appended to `docs/specs/api/spec.md`. Without `-y`, archive shows the preview and asks before updating. Declining still archives the change and leaves the specs alone.
 
 With `--json --yes`:
 
@@ -1167,7 +1167,7 @@ With `--json --yes`:
   "archive": {
     "change": "add-rate-limit",
     "archivedAs": "2026-08-11-add-rate-limit",
-    "path": "/Users/you/projects/my-app/openspec/changes/archive/2026-08-11-add-rate-limit",
+    "path": "/Users/you/projects/my-app/docs/features/archive/2026-08-11-add-rate-limit",
     "specsUpdated": true,
     "totals": {
       "added": 1,
@@ -1214,7 +1214,7 @@ openspec new change add-caching                                # metadata only
 openspec new change add-search --goal "Users can search docs"  # record a goal
 ```
 
-`new` has one subcommand, `new change <name>`. It creates `openspec/changes/<name>/` containing a single [`.openspec.yaml` metadata file](configuration/change-metadata.md):
+`new` has one subcommand, `new change <name>`. By default it creates `docs/features/<name>/` containing a single [`.openspec.yaml` metadata file](configuration/change-metadata.md):
 
 ```yaml
 schema: spec-driven
@@ -1245,7 +1245,7 @@ Artifacts (proposal, specs, design, tasks) aren't scaffolded here. You write the
 **Output**
 
 ```
-Created change 'add-caching' at openspec/changes/add-caching/
+Created change 'add-caching' at docs/features/add-caching/
 Schema: spec-driven
 Next: openspec status --change add-caching
 ```
@@ -1255,12 +1255,12 @@ If the change uses a preset, a `Preset:` line follows `Schema:`, and the JSON be
 When no `openspec/` directory was found, `new change` creates one where you are and says so:
 
 ```
-Created change 'add-caching' at openspec/changes/add-caching/
+Created change 'add-caching' at docs/features/add-caching/
 Schema: spec-driven
 Next: openspec status --change add-caching
 
 Note: no OpenSpec root was found here, so one was created at openspec/.
-Run `openspec init` to finish setting this project up, or delete that directory if you meant a different project.
+Run `openspec init` to finish setting this project up.
 ```
 
 The notice goes to stdout with the rest of the human output, and never appears with `--json`.
@@ -1271,8 +1271,8 @@ With `--json`, in a project that already has `openspec/`:
 {
   "change": {
     "id": "add-caching",
-    "path": "/Users/you/projects/my-app/openspec/changes/add-caching",
-    "metadataPath": "/Users/you/projects/my-app/openspec/changes/add-caching/.openspec.yaml",
+    "path": "/Users/you/projects/my-app/docs/features/add-caching",
+    "metadataPath": "/Users/you/projects/my-app/docs/features/add-caching/.openspec.yaml",
     "schema": "spec-driven"
   },
   "root": {
@@ -1333,7 +1333,7 @@ A checklist of the schema's artifacts: `[x]` done, `[ ]` ready to write, `[-]` b
 ```
 Change: add-rate-limit
 Schema: spec-driven
-Change root: /Users/you/projects/my-app/openspec/changes/add-rate-limit
+Change root: /Users/you/projects/my-app/docs/features/add-rate-limit
 Progress: 2/4 artifacts complete
 
 [x] proposal
@@ -1466,7 +1466,7 @@ Initial proposal document outlining the change
 </task>
 
 <output>
-Write to: /Users/you/projects/my-app/openspec/changes/add-rate-limit/proposal.md
+Write to: /Users/you/projects/my-app/docs/features/add-rate-limit/proposal.md
 </output>
 
 <instruction>
@@ -1481,9 +1481,9 @@ Create the proposal document that establishes WHY this change is needed.
 Schema: spec-driven
 
 ### Context Files
-- proposal: /Users/you/projects/my-app/openspec/changes/add-rate-limit/proposal.md
-- specs: /Users/you/projects/my-app/openspec/changes/add-rate-limit/specs/api/spec.md
-- tasks: /Users/you/projects/my-app/openspec/changes/add-rate-limit/tasks.md
+- proposal: /Users/you/projects/my-app/docs/features/add-rate-limit/proposal.md
+- specs: /Users/you/projects/my-app/docs/features/add-rate-limit/specs/api/spec.md
+- tasks: /Users/you/projects/my-app/docs/features/add-rate-limit/tasks.md
 
 ### Progress
 1/3 complete
@@ -1511,7 +1511,7 @@ With `--json`, each form returns one object. The artifact form starts:
   "changeName": "add-rate-limit",
   "artifactId": "proposal",
   "schemaName": "spec-driven",
-  "changeDir": "/Users/you/projects/my-app/openspec/changes/add-rate-limit",
+  "changeDir": "/Users/you/projects/my-app/docs/features/add-rate-limit",
   ...
 ```
 

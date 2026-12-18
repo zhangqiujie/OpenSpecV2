@@ -10,6 +10,7 @@ import { getConfiguredTools } from './shared/tool-detection.js';
 import { expectedSkillFiles, installReleaseSkills, readGlobalSkillLock, removeManagedSkills, type SkillScope } from './skill-installer.js';
 import { globalSkillChanges, type GlobalSkillChange } from './global-skill-changes.js';
 import { isInteractive } from '../utils/interactive.js';
+import { isManagedSkillCopy } from './shared/skill-content-equivalence.js';
 
 export type { SkillScope };
 export const SKILL_SCOPES: readonly SkillScope[] = ['global', 'project'];
@@ -56,7 +57,10 @@ export async function readGlobalSkills() {
   const agents: string[] = [];
   const skills = new Set<string>();
   for (const [agent, dir] of globalDirectories()) {
-    const names = OPENSPEC_SKILL_NAMES.filter(name => existsSync(path.join(dir, name, 'SKILL.md')));
+    const names = OPENSPEC_SKILL_NAMES.filter(name => {
+      const file = path.join(dir, name, 'SKILL.md');
+      return existsSync(file) && isManagedSkillCopy(name, () => readFileSync(file, 'utf8'));
+    });
     if (names.length) agents.push(agent);
     for (const name of names) skills.add(name);
   }

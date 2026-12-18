@@ -80,7 +80,7 @@ Propose a change to add rate limiting.
 The agent asks what it needs to, then writes a change folder:
 
 ```
-openspec/changes/add-rate-limiting/
+docs/features/add-rate-limiting/
 ├── proposal.md    why, and what changes
 ├── specs/         what "done" means, as testable requirements
 ├── design.md      technical decisions (only when the change needs one)
@@ -131,7 +131,7 @@ Review the code for the add-rate-limiting change.
 
 ## Step 7: Archive
 
-Archiving does two things: it updates your main specs with the change's requirements, and it moves the change folder into the archive folder (in `/openspec/changes/archive/*`).
+Archiving does two things: it updates your main specs with the change's requirements, and it moves the change folder into the archive folder (in `docs/features/archive/`).
 
 When every box in `tasks.md` is checked, in your AI chat:
 
@@ -144,9 +144,9 @@ Step through what archiving does:
 ```file-steps
 ## The finished change
 > Implementation is done. The delta spec (what this change adds) still sits inside the change folder; specs/ doesn't know about rate limiting yet.
-  openspec/
+  docs/
   ├── specs/                                   (no rate-limiting spec yet)
-  └── changes/
+  └── features/
       └── add-rate-limiting/
           ├── proposal.md
           ├── tasks.md                         every box checked
@@ -156,11 +156,11 @@ Step through what archiving does:
 
 ## Requirements land in specs/
 > Each requirement in the delta lands in the main spec: added ones append, modified ones replace their old version. A new capability gets a new spec file.
-  openspec/
+  docs/
   ├── specs/
 + │   └── rate-limiting/
 + │       └── spec.md                          gains "Requirement: Rate limiting"
-  └── changes/
+  └── features/
       └── add-rate-limiting/
           └── specs/
               └── rate-limiting/
@@ -168,11 +168,11 @@ Step through what archiving does:
 
 ## The folder moves to archive/
 > The whole change folder, delta included, moves into the archive under a date prefix. Nothing is deleted.
-  openspec/
+  docs/
   ├── specs/
   │   └── rate-limiting/
   │       └── spec.md
-  └── changes/
+  └── features/
 -     └── add-rate-limiting/
 +     └── archive/
 +         └── 2026-08-08-add-rate-limiting/
@@ -181,12 +181,12 @@ Step through what archiving does:
 +             └── specs/rate-limiting/spec.md
 
 ## Specs describe the system as built
-> changes/ is clear for the next change. specs/ is the source of truth for what the system does; archive/ is the history of how it got there.
-  openspec/
+> features/ is clear for the next change. specs/ is the source of truth for what the system does; archive/ is the history of how it got there.
+  docs/
   ├── specs/
   │   └── rate-limiting/
   │       └── spec.md                          the spec as built
-  └── changes/
+  └── features/
       └── archive/
           └── 2026-08-08-add-rate-limiting/
 ```
@@ -195,10 +195,10 @@ Git is a separate concern. Commit the change folder with the code, and nothing e
 
 ### Keep or prune archived changes
 
-`openspec/changes/archive/` keeps the proposal, design, tasks, plans, and delta for each finished change. The delta has already updated `openspec/specs/`.
+`docs/features/archive/` keeps the proposal, design, tasks, plans, and delta for each finished change. The delta has already updated `docs/specs/`.
 
 - **Keep the whole change folder** when you want a self-contained record in the current checkout.
-- **Remove an archived change's `specs/` folder** when Git is your spec history. Commit the archive first, then delete `openspec/changes/archive/<change>/specs/`. The proposal, design, and tasks remain in the checkout. `openspec validate --archived` still works because it checks task completion, not applied deltas.
+- **Remove an archived change's `specs/` folder** when Git is your spec history. Commit the archive first, then delete `docs/features/archive/<change>/specs/`. The proposal, design, and tasks remain in the checkout. `openspec validate --archived` still works because it checks task completion, not applied deltas.
 - **Remove the whole change folder** only when you no longer need its proposal, design, or task history in the checkout. The current specs do not change, but `openspec validate --archived` and searches of the checkout no longer include that change.
 
 > [!WARNING]

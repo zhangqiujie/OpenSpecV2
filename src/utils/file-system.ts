@@ -176,7 +176,8 @@ export class FileSystemUtils {
     );
   }
 
-  private static canonicalizePotentialPath(targetPath: string): string {
+  /** Resolves links in the existing part of a path, including for new files. */
+  static canonicalizePotentialPath(targetPath: string): string {
     let existingPath = targetPath;
     const missingSegments: string[] = [];
 

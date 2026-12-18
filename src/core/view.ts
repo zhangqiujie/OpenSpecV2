@@ -5,9 +5,10 @@ import { getTaskProgressForChange, formatTaskStatus } from '../utils/task-progre
 import { MarkdownParser } from './parsers/markdown-parser.js';
 import { discoverSpecFiles } from '../utils/spec-discovery.js';
 import { loadChangeContext, formatChangeStatus, type ChangeStatus } from './artifact-graph/index.js';
+import { resolveArtifactLayout, type ArtifactLayout } from './artifact-layout.js';
 
 export class ViewCommand {
-  async execute(targetPath: string = '.'): Promise<void> {
+  async execute(targetPath = '.', layout: ArtifactLayout = resolveArtifactLayout(targetPath)): Promise<void> {
     const openspecDir = path.join(targetPath, 'openspec');
     
     if (!fs.existsSync(openspecDir)) {
@@ -19,8 +20,8 @@ export class ViewCommand {
     console.log('═'.repeat(60));
 
     // Get changes and specs data
-    const changesData = await this.getChangesData(openspecDir);
-    const specsData = await this.getSpecsData(openspecDir);
+    const changesData = await this.getChangesData(targetPath, layout.changesDir);
+    const specsData = await this.getSpecsData(layout.specsDir);
 
     // Display summary metrics
     this.displaySummary(changesData, specsData);
@@ -88,13 +89,11 @@ export class ViewCommand {
     console.log(chalk.dim(`\nUse ${chalk.white('openspec list --changes')} or ${chalk.white('openspec list --specs')} for detailed views`));
   }
 
-  private async getChangesData(openspecDir: string): Promise<{
+  private async getChangesData(projectRoot: string, changesDir: string): Promise<{
     draft: Array<{ name: string }>;
     active: Array<{ name: string; progress: { total: number; completed: number }; workflowStatus?: ChangeStatus }>;
     completed: Array<{ name: string }>;
   }> {
-    const changesDir = path.join(openspecDir, 'changes');
-    const projectRoot = path.dirname(openspecDir);
 
     if (!fs.existsSync(changesDir)) {
       return { draft: [], active: [], completed: [] };
@@ -108,7 +107,7 @@ export class ViewCommand {
 
     for (const entry of entries) {
       if (entry.isDirectory() && entry.name !== 'archive') {
-        const progress = await getTaskProgressForChange(changesDir, entry.name, path.dirname(openspecDir));
+        const progress = await getTaskProgressForChange(changesDir, entry.name, projectRoot);
 
         if (progress.total === 0) {
           // No tasks defined yet - still in planning/draft phase
@@ -120,7 +119,9 @@ export class ViewCommand {
           // Has tasks but not all complete
           let workflowStatus: ChangeStatus | undefined;
           try {
-            workflowStatus = formatChangeStatus(loadChangeContext(projectRoot, entry.name));
+            workflowStatus = formatChangeStatus(loadChangeContext(projectRoot, entry.name, undefined, {
+              changeDir: path.join(changesDir, entry.name),
+            }));
           } catch (error) {
             // Preserve task progress even when this change's workflow cannot be loaded.
             console.warn(chalk.yellow(this.sanitizeWorkflowText(
@@ -149,8 +150,7 @@ export class ViewCommand {
     return { draft, active, completed };
   }
 
-  private async getSpecsData(openspecDir: string): Promise<Array<{ name: string; requirementCount: number }>> {
-    const specsDir = path.join(openspecDir, 'specs');
+  private async getSpecsData(specsDir: string): Promise<Array<{ name: string; requirementCount: number }>> {
     
     if (!fs.existsSync(specsDir)) {
       return [];

@@ -57,7 +57,7 @@ describe('presets from start to finish', { timeout: 60_000 }, () => {
     await run('preset', 'add', 'strict-tdd', repo);
 
     expect((await json('new', 'change', 'add-login')).change.preset).toBe('strict-tdd');
-    const changeDir = path.join(root, 'openspec', 'changes', 'add-login');
+    const changeDir = path.join(root, 'docs', 'features', 'add-login');
     expect(fs.readFileSync(path.join(changeDir, '.openspec.yaml'), 'utf-8')).toMatch(
       /^preset: strict-tdd$/m
     );
@@ -100,13 +100,13 @@ describe('presets from start to finish', { timeout: 60_000 }, () => {
     await run('archive', 'add-login', '--yes');
 
     expect(fs.existsSync(changeDir)).toBe(false);
-    const archive = path.join(root, 'openspec', 'changes', 'archive');
+    const archive = path.join(root, 'docs', 'features', 'archive');
     const archived = fs.readdirSync(archive).find((name) => name.endsWith('-add-login'))!;
     expect(fs.readFileSync(path.join(archive, archived, '.openspec.yaml'), 'utf-8')).toMatch(
       /^preset: strict-tdd$/m
     );
     expect(
-      fs.readFileSync(path.join(root, 'openspec', 'specs', 'login', 'spec.md'), 'utf-8')
+      fs.readFileSync(path.join(root, 'docs', 'specs', 'login', 'spec.md'), 'utf-8')
     ).toContain('### Requirement: Log in');
     expect(host.connections).toBe(connections);
   });

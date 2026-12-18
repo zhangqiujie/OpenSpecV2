@@ -4,6 +4,8 @@ import { getTaskProgressForChange, formatTaskStatus } from '../utils/task-progre
 import { readFileSync, type Dirent } from 'fs';
 import { MarkdownParser } from './parsers/markdown-parser.js';
 import type { RootOutput } from './root-selection.js';
+import { resolveArtifactLayout, type ArtifactLayout } from './artifact-layout.js';
+import { FileSystemUtils } from '../utils/file-system.js';
 import { discoverSpecFiles } from '../utils/spec-discovery.js';
 import {
   describeNestedChange,
@@ -25,6 +27,7 @@ interface ListOptions {
   sort?: 'recent' | 'name';
   json?: boolean;
   root?: RootOutput;
+  layout?: ArtifactLayout;
   archived?: boolean;
   all?: boolean;
 }
@@ -126,14 +129,13 @@ function formatRelativeTime(date: Date): string {
 export class ListCommand {
   async execute(targetPath: string = '.', mode: 'changes' | 'specs' = 'changes', options: ListOptions = {}): Promise<void> {
     const { sort = 'recent', json = false, root, archived = false, all = false } = options;
+    const { changesDir, archiveDir, specsDir } = options.layout ?? resolveArtifactLayout(targetPath);
 
     if (mode === 'specs' && (archived || all)) {
       throw new Error('--archived and --all can only be used when listing changes.');
     }
 
     if (mode === 'changes') {
-      const changesDir = path.join(targetPath, 'openspec', 'changes');
-      const archiveDir = path.join(changesDir, 'archive');
       const includeArchived = archived || all;
 
       // Read the parent even for --archived: Windows can report ENOENT for
@@ -165,8 +167,10 @@ export class ListCommand {
       // is listed as what it is, so the nesting stops failing silently (#1846).
       const nestedFindings = await findNestedChanges(
         changesDir,
-        activeDirs.map((changeDir) => changeDir.name)
+        activeDirs.map((changeDir) => changeDir.name),
+        targetPath,
       );
+      const features = FileSystemUtils.toPosixPath(path.relative(targetPath, changesDir));
       const nestedByName = new Map<string, NestedChangeFinding>(
         nestedFindings.map((finding) => [finding.name, finding])
       );
@@ -211,7 +215,7 @@ export class ListCommand {
           code: 'nested_change_directory',
           name: finding.name,
           nested: finding.nested,
-          message: describeNestedChange(finding)
+          message: describeNestedChange(finding, features)
         }));
         console.log(JSON.stringify({
           changes: jsonOutput,
@@ -242,13 +246,12 @@ export class ListCommand {
       }
       for (const finding of nestedFindings) {
         console.log('');
-        console.log(`Warning: ${describeNestedChange(finding)}`);
+        console.log(`Warning: ${describeNestedChange(finding, features)}`);
       }
       return;
     }
 
     // specs mode
-    const specsDir = path.join(targetPath, 'openspec', 'specs');
     try {
       await fs.access(specsDir);
     } catch {

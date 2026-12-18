@@ -296,7 +296,7 @@ describe('validate findings reports', () => {
       const result = await run({}, 'mobile');
 
       const output = result.stderr.join('\n');
-      expect(output).toContain('Move each nested change directly under openspec/changes/');
+      expect(output).toContain('Move each nested change directly under the features directory');
       expect(output).not.toContain('ADDED/MODIFIED/REMOVED/RENAMED Requirements');
     });
 

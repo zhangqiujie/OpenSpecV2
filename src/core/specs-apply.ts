@@ -119,7 +119,11 @@ function assertTrustedSpecPath(root: string, specPath: string): void {
 /**
  * Find all delta spec files that need to be applied from a change.
  */
-export async function findSpecUpdates(changeDir: string, mainSpecsDir: string): Promise<SpecUpdate[]> {
+export async function findSpecUpdates(
+  changeDir: string,
+  mainSpecsDir: string,
+  projectRoot = path.dirname(path.dirname(mainSpecsDir)),
+): Promise<SpecUpdate[]> {
   const updates: SpecUpdate[] = [];
   const changeSpecsDir = path.join(changeDir, 'specs');
 
@@ -131,14 +135,7 @@ export async function findSpecUpdates(changeDir: string, mainSpecsDir: string): 
   for (const { id, specFile } of discovered) {
     const targetFile = path.join(mainSpecsDir, ...id.split('/'), 'spec.md');
     const source = resolveTrustedSpecPath(changeSpecsDir, specFile);
-    // Main specs always live at `<project root>/openspec/specs`, so the
-    // project root is the grandparent - a linked capability directory may not
-    // leave it.
-    const target = resolveTrustedSpecPath(
-      mainSpecsDir,
-      targetFile,
-      path.dirname(path.dirname(mainSpecsDir))
-    );
+    const target = resolveTrustedSpecPath(mainSpecsDir, targetFile, projectRoot);
 
     // Check if target exists
     let exists = false;

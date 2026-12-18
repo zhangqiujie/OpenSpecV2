@@ -78,19 +78,20 @@ The rest of this section describes a project install. [Install the skills once f
 
 Init also removes the command files earlier versions generated, and keeps any you edited. A project set up before 1.0 also has older leftovers: folders like `.claude/commands/openspec/`, and OpenSpec marker blocks in files like `CLAUDE.md` and `AGENTS.md`. An interactive init asks before removing them. With `--force`, with `--tools`, or in a non-interactive run, init removes them without asking, including any edits inside those blocks, so back them up first.
 
-### The `openspec/` folder
+### Project files
 
-Every OpenSpec artifact lives here, at the root of your project. Here's what that looks like:
+`openspec init` creates these files and directories by default.
 
 ```
 openspec/
-├── config.yaml     project settings and context for the AI
-├── specs/          your specs (empty for now)
-└── changes/        in-motion changes (empty for now)
-    └── archive/    completed changes move here
+└── config.yaml     project settings and context for the AI
+docs/
+├── features/      active changes
+│   └── archive/    completed changes
+└── specs/          current specs
 ```
 
-[Project config](../customize/project-config.md) covers `config.yaml`.
+[Project paths](../reference/configuration/config-yaml.md#paths) describe how to change the artifact directories.
 
 ### The workflow files (skills)
 
@@ -110,7 +111,7 @@ These are the OpenSpec workflows, the actions you'll use as you work. Here they 
 └── openspec-bulk-archive-change/  archive several changes at once (not included by default)
 ```
 
-This is the default set and two optional workflows, plus the `openspec` router, which comes with every profile. [Profiles](../customize/profiles.md) lists all thirteen workflows.
+This is the default set and two optional workflows, plus the `openspec` router, which comes with every profile. [Profiles](../customize/profiles.md) lists all available workflows.
 
 Each skill is written once, here, no matter how many tools you set up. A tool that doesn't read `.agents/skills/` (Claude Code, Kiro, and others) gets a link to each skill in its own folder, such as `.claude/skills/openspec-propose`. Windows project installs use copies that Git can carry to another checkout. [Supported tools](../reference/supported-tools.md#where-skills-go) shows the layout and which tools get links.
 

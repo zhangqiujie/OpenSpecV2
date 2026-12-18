@@ -5,6 +5,17 @@ Define artifact workflow CLI behavior (`status`, `instructions`, `templates`, an
 
 ## Requirements
 
+### Requirement: Resolve artifact directories from the session working directory
+
+Repo-local workflow commands SHALL resolve feature and main spec directories relative to the CLI working directory. The defaults SHALL be `docs/features` and `docs/specs`. The existing unconfigured `openspec/changes` and `openspec/specs` layout in that directory remains discoverable when neither default exists. Store selection retains the store's layout.
+
+#### Scenario: Configure paths for a session inside a Git repository
+
+- **WHEN** `paths.features` or `paths.specs` appears in `openspec/config.yaml` at the session directory or the Git root
+- **THEN** the CLI uses the session settings first and fills omitted settings from the Git root
+- **AND** it resolves the settings relative to the session directory and uses `archive/` under the resolved features directory
+- **AND** status publishes the resolved feature, spec, and archive directories for workflow skills
+
 ### Requirement: Status Command
 
 The system SHALL display artifact completion status for a change, including scaffolded (empty) changes.

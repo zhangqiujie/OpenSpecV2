@@ -9,7 +9,11 @@ import { getSpecIds } from '../utils/item-discovery.js';
 import { discoverSpecFiles } from '../utils/spec-discovery.js';
 import { assertDiscoveredSpecFile } from '../utils/spec-path-containment.js';
 
-const SPECS_DIR = 'openspec/specs';
+import { resolveArtifactLayout } from '../core/artifact-layout.js';
+
+function relativeSpecPath(specPath: string): string {
+  return path.relative(process.cwd(), specPath).split(path.sep).join('/');
+}
 
 function assertSpecPath(specsDir: string, specPath: string): void {
   const relativePath = path.relative(path.resolve(specsDir), path.resolve(specPath));
@@ -89,15 +93,15 @@ export class SpecCommand {
 
   // rootPath is set only by root-aware callers (top-level `show`); the
   // deprecated noun-form commands stay cwd-based.
-  constructor(rootPath?: string) {
+  constructor(rootPath?: string, specsDir = resolveArtifactLayout(rootPath ?? process.cwd()).specsDir) {
     this.rootPath = rootPath;
-    this.specsDir = rootPath ? join(rootPath, 'openspec', 'specs') : SPECS_DIR;
+    this.specsDir = specsDir;
   }
 
   async show(specId?: string, options: ShowOptions = {}): Promise<void> {
     if (!specId) {
       const canPrompt = isInteractive(options);
-      const specIds = await getSpecIds(this.rootPath ?? process.cwd());
+      const specIds = await getSpecIds(this.rootPath, this.specsDir);
       if (canPrompt && specIds.length > 0) {
         const { select } = await import('@inquirer/prompts');
         specId = await select({
@@ -114,7 +118,7 @@ export class SpecCommand {
     if (!existsSync(specPath)) {
       // Root-aware callers get the absolute path; the cwd-based noun form
       // keeps its historical forward-slash relative message on all platforms.
-      const displayPath = this.rootPath ? specPath : `openspec/specs/${specId}/spec.md`;
+      const displayPath = this.rootPath ? specPath : relativeSpecPath(specPath);
       throw new Error(`Spec '${specId}' not found at ${displayPath}`);
     }
 
@@ -155,17 +159,18 @@ export async function specShowCommand(
 
 export async function specListCommand(options: { json?: boolean; long?: boolean }): Promise<void> {
   try {
-    if (!existsSync(SPECS_DIR)) {
+    const specsDir = resolveArtifactLayout(process.cwd()).specsDir;
+    if (!existsSync(specsDir)) {
       console.log('No items found');
       return;
     }
 
-    const discovered = await discoverSpecFiles(SPECS_DIR);
+    const discovered = await discoverSpecFiles(specsDir);
     const specs = discovered
       .map(({ id, specFile }) => {
         try {
-          assertSpecPath(SPECS_DIR, specFile);
-          const spec = parseSpecFromFile(SPECS_DIR, specFile, id);
+          assertSpecPath(specsDir, specFile);
+          const spec = parseSpecFromFile(specsDir, specFile, id);
 
           return {
             id,
@@ -208,9 +213,10 @@ export async function specValidateCommand(
   options: { strict?: boolean; json?: boolean; noInteractive?: boolean }
 ): Promise<void> {
   try {
+    const specsDir = resolveArtifactLayout(process.cwd()).specsDir;
     if (!specId) {
       const canPrompt = isInteractive(options);
-      const specIds = await getSpecIds();
+      const specIds = await getSpecIds(process.cwd(), specsDir);
       if (canPrompt && specIds.length > 0) {
         const { select } = await import('@inquirer/prompts');
         specId = await select({
@@ -222,15 +228,15 @@ export async function specValidateCommand(
       }
     }
 
-    const specPath = join(SPECS_DIR, specId, 'spec.md');
-    assertSpecPath(SPECS_DIR, specPath);
+    const specPath = join(specsDir, specId, 'spec.md');
+    assertSpecPath(specsDir, specPath);
     
     if (!existsSync(specPath)) {
-      throw new Error(`Spec '${specId}' not found at openspec/specs/${specId}/spec.md`);
+      throw new Error(`Spec '${specId}' not found at ${relativeSpecPath(specPath)}`);
     }
 
     const validator = new Validator(options.strict);
-    assertSpecPath(SPECS_DIR, specPath);
+    assertSpecPath(specsDir, specPath);
     const report = await validator.validateSpec(specPath);
 
     if (options.json) {

@@ -7,7 +7,7 @@ compatibility: Requires openspec CLI.
 metadata:
   author: openspec
   version: "1.0"
-  references: "0d38a532e6f8"
+  references: "a1545ce08240"
 ---
 
 OpenSpec helps people and coding agents agree on what software should do, and keeps that agreement true as the code changes. Each change is planned as an update to the specs, reviewed before code is written, and merged into them once it is built.
@@ -16,11 +16,13 @@ Use the reference or workflow skill that matches the request.
 
 **How OpenSpec fits together**
 
-- `openspec/specs/` says how the system behaves today.
-- `openspec/changes/<name>/` holds one planned change: its proposal, spec updates, design and tasks.
-- A change usually goes through propose, coding plan, apply, code review, and archive. Archiving updates the specs and moves the change to `openspec/changes/archive/`.
+- The main specs directory says how the system behaves today.
+- `<changeRoot>/` holds one planned change: its proposal, spec updates, design and tasks.
+- A change usually goes through propose, coding plan, apply, code review, and archive. Archiving updates the specs and moves the change to `<planningHome.archiveDir>/`.
 
 **Project check:** General help, setup, and troubleshooting (`references/answers.md`) do not require a project root. For project-specific requests, check the root before answering, deciding whether OpenSpec applies, or choosing a workflow: run `openspec list --json` (with `--store <id>` when a store is selected). Read the JSON even if the command exits non-zero.
+
+Run OpenSpec commands from the original session working directory throughout the workflow. Keep that directory when Git commands or code inspection need another path. For artifacts, use the CLI's `changeRoot`, `planningHome.specsDir`, and `planningHome.archiveDir` when returned.
 
 If an OpenSpec JSON error has `recovery: agent`, follow its `fix`, tell the user what you did, and retry the failed command. If recovery fails or requires permissions you don't have, stop and report the error. If `recovery: user`, stop and show the user the error and its fix.
 
@@ -56,6 +58,7 @@ When the user asks for work, find the row that matches, then use that skill and 
 | analyze the code and design the implementation plan for a change | `openspec-coding-plan` |
 | implement the tasks of a change | `openspec-apply-change` |
 | review the changed files by Plan Item for spec coverage, code quality, and performance | `openspec-code-review` |
+| create a local Git commit for an OpenSpec change | `openspec-commit` |
 | run the change-wide completeness, correctness, and coherence checks | `openspec-verify-change` |
 | update the main specs from a change and keep the change open | `openspec-sync-specs` |
 | finish a change and archive it | `openspec-archive-change` |

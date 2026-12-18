@@ -43,7 +43,7 @@ describe('instruction-loader', () => {
       expect(template).toContain('## What Changes');
       expect(template).toContain('specs/<capability-path>/spec.md');
       expect(template).toContain('<existing-capability-path>');
-      expect(template).toContain('exact existing path under openspec/specs/');
+      expect(template).toContain('exact existing path under the resolved main specs directory');
     });
 
     // Artifacts inherit the template's opening line, so every packaged template

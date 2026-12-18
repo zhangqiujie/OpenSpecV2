@@ -26,6 +26,7 @@ import {
 import { readProjectConfig, validateConfigRules, type ProjectConfig } from '../project-config.js';
 import type { ReferenceIndexEntry } from '../references.js';
 import type { PlanningHome } from '../planning-home.js';
+import { resolveArtifactLayout } from '../artifact-layout.js';
 import type { Preset } from '../presets/preset.js';
 import { loadLinkedPresets } from '../presets/project.js';
 import { combineSettings } from '../presets/settings.js';
@@ -301,7 +302,7 @@ export function loadChangeContext(
   options: LoadChangeContextOptions = {}
 ): ChangeContext {
   const changeDir = FileSystemUtils.canonicalizeExistingPath(
-    options.changeDir ?? path.join(projectRoot, 'openspec', 'changes', changeName)
+    options.changeDir ?? path.join(resolveArtifactLayout(projectRoot).changesDir, changeName)
   );
 
   const preset = loadChangePreset(changeDir, projectRoot); // First, for its clearer errors.

@@ -55,6 +55,7 @@ const COMMAND_TO_SKILL_NAME: Record<string, string> = {
   'coding-plan': 'openspec-coding-plan',
   'apply': 'openspec-apply-change',
   'code-review': 'openspec-code-review',
+  'commit': 'openspec-commit',
   'update': 'openspec-update-change',
   'ff': 'openspec-ff-change',
   'sync': 'openspec-sync-specs',

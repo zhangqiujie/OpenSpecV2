@@ -4,10 +4,12 @@ Check an answer against the CLI's own help (`openspec <command> --help`) before 
 
 ## Where things live
 
-- `openspec/specs/<capability>/spec.md`: how the system behaves today, as requirements with scenarios.
-- `openspec/changes/<name>/`: one planned change. Usually `proposal.md`, `specs/` (the spec updates), `design.md` (optional), and `tasks.md`.
-- `openspec/changes/archive/`: finished changes.
+- `<planningHome.specsDir>/<capability>/spec.md`: how the system behaves today, as requirements with scenarios.
+- `<changeRoot>/`: one planned change. Usually `proposal.md`, `specs/` (the spec updates), `design.md` (optional), and `tasks.md`.
+- `<planningHome.archiveDir>/`: finished changes.
 - `openspec/config.yaml`: the project's schema, workflow guidance, and linked presets.
+
+Repo-local paths default to `docs/features` and `docs/specs`, relative to the original session working directory. Configure `paths.features` and `paths.specs` in that directory's `openspec/config.yaml`. The Git root's config can supply omitted settings.
 
 ## Checking things
 

@@ -1364,6 +1364,7 @@ export class ArchiveCommand {
     const mainSpecsDir = root.specsDir;
 
     const openspecDir = path.dirname(changesDir);
+    const specsParent = path.dirname(mainSpecsDir);
 
     // openspec/, changes/ and specs/ may be project-owned symlinks to another
     // directory; archive/ may not leave the changes directory it lives in.
@@ -1371,7 +1372,8 @@ export class ArchiveCommand {
       [root.path, openspecDir, true],
       [openspecDir, changesDir, true],
       [changesDir, archiveDir, false],
-      [openspecDir, mainSpecsDir, true],
+      [root.path, specsParent, true],
+      [specsParent, mainSpecsDir, true],
     ] as const) {
       try {
         if (allowLinkedLeaf) {
@@ -1438,12 +1440,13 @@ export class ArchiveCommand {
     // archive under a name nobody will look for, and never applies its deltas.
     // That is silent data loss, so it is refused outright rather than warned
     // about (#1846).
-    const nested = await findNestedChangesIn(changesDir, changeName);
+    const nested = await findNestedChangesIn(changesDir, changeName, root.path);
     if (nested) {
+      const features = FileSystemUtils.toPosixPath(path.relative(root.path, changesDir));
       throw new ArchiveBlockedError(
         'archive_change_is_namespace_folder',
-        `Cannot archive '${changeName}': ${describeNestedChange(nested)}`,
-        `Rename openspec/changes/${nested.nested[0]}/ to a flat change directory, then archive it.`
+        `Cannot archive '${changeName}': ${describeNestedChange(nested, features)}`,
+        `Rename ${features}/${nested.nested[0]}/ to a flat change directory, then archive it.`
       );
     }
 
@@ -1621,7 +1624,7 @@ export class ArchiveCommand {
     }
 
     // Show progress and check for incomplete tasks
-    const progress = await getTaskProgressForChange(changesDir, changeName, path.resolve(changesDir, '..', '..'));
+    const progress = await getTaskProgressForChange(changesDir, changeName, root.path);
     if (!json) {
       const status = formatTaskStatus(progress);
       console.log(`Task status: ${status}`);
@@ -1699,7 +1702,7 @@ export class ArchiveCommand {
       }
     } else {
       // Find specs to update
-      const specUpdates = await findSpecUpdates(changeDir, mainSpecsDir);
+      const specUpdates = await findSpecUpdates(changeDir, mainSpecsDir, root.path);
 
       if (specUpdates.length > 0) {
         if (!json) {
@@ -1814,7 +1817,7 @@ export class ArchiveCommand {
                   `The ${METADATA_FILENAME} retirement authorization changed while archive was awaiting confirmation.`
                 );
               }
-              const currentUpdates = await findSpecUpdates(changeDir, mainSpecsDir);
+              const currentUpdates = await findSpecUpdates(changeDir, mainSpecsDir, root.path);
               const currentById = new Map(currentUpdates.map((update) => [update.id, update]));
               if (currentUpdates.length !== prepared.length) {
                 throw new Error('The change specs changed while archive was awaiting confirmation.');
@@ -2387,7 +2390,7 @@ export class ArchiveCommand {
     try {
       const progressList: Array<{ id: string; status: string }> = [];
       for (const id of changeDirs) {
-        const progress = await getTaskProgressForChange(changesDir, id, path.resolve(changesDir, '..', '..'));
+        const progress = await getTaskProgressForChange(changesDir, id, root.path);
         const status = formatTaskStatus(progress);
         progressList.push({ id, status });
       }

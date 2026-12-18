@@ -29,6 +29,8 @@ function buildProjectRootGuard(options: {
 }): string {
   return `**Project check:** ${options.leadIn} run \`openspec list --json\` (with \`--store <id>\` when a store is selected). Read the JSON even if the command exits non-zero.
 
+Run OpenSpec commands from the original session working directory throughout the workflow. Keep that directory when Git commands or code inspection need another path. For artifacts, use the CLI's \`changeRoot\`, \`planningHome.specsDir\`, and \`planningHome.archiveDir\` when returned.
+
 If an OpenSpec JSON error has \`recovery: agent\`, follow its \`fix\`, tell the user what you did, and retry the failed command. If recovery fails or requires permissions you don't have, stop and report the error. If \`recovery: user\`, stop and show the user the error and its fix.
 
 If \`root\` is an object, continue. If \`"root": null\`, check the status before assuming the project is uninitialized. Commands such as \`openspec new change\` can create a root as a side effect.

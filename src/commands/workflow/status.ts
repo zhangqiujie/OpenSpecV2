@@ -4,6 +4,7 @@
  * Displays artifact completion status for a change.
  */
 
+import path from 'node:path';
 import type { Ora } from 'ora';
 import chalk from 'chalk';
 import { getChangeDir } from '../../core/planning-home.js';
@@ -27,6 +28,7 @@ import {
   findNestedChanges,
 } from '../../utils/nested-change.js';
 import type { StoreDiagnostic } from '../../core/store/errors.js';
+import { FileSystemUtils } from '../../utils/file-system.js';
 import {
   validateChangeExists,
   validateSchemaExists,
@@ -147,12 +149,13 @@ export async function statusCommand(options: StatusOptions): Promise<void> {
         // with the same comparator validate --all uses so the two batch
         // commands order a given change set identically.
         const entries: BatchStatusEntry[] = [];
+        const features = FileSystemUtils.toPosixPath(path.relative(root.path, root.changesDir));
         // The sweep reads each directory straight through `loadStatus`, so a
         // namespace folder wrapping nested changes would report a whole
         // artifact plan for work that is not there (#1846). It carries the same
         // per-change diagnostic a malformed change does.
         const nestedByName = new Map(
-          (await findNestedChanges(root.changesDir, available)).map((finding) => [
+          (await findNestedChanges(root.changesDir, available, root.path)).map((finding) => [
             finding.name,
             finding,
           ])
@@ -162,7 +165,7 @@ export async function statusCommand(options: StatusOptions): Promise<void> {
           if (nested) {
             entries.push({
               changeName,
-              status: [asStatus(new Error(describeNestedChange(nested)), 'change_error')],
+              status: [asStatus(new Error(describeNestedChange(nested, features)), 'change_error')],
             });
             continue;
           }

@@ -144,7 +144,7 @@ When the user wants to propose a new change:
 ## Key Directories
 
 - \`openspec/\` — Root OpenSpec directory
-- \`openspec/changes/\` — Active changes with their artifacts
+- \`docs/features/\` by default — Active changes with their artifacts
 - \`openspec/config.yaml\` — Project configuration
 
 ## Best Practices
@@ -216,7 +216,7 @@ When asked to work with OpenSpec, follow this pattern:
 
 When the user wants to propose a new change:
 
-1. Create the change directory under \`openspec/changes/<change-name>/\`
+1. Run \`openspec new change <change-name> --json\` from the session directory and use the returned change path.
 2. Generate the required planning artifacts based on the project's configured workflow schema
 3. Run \`openspec validate --json\` to verify the artifacts are well-formed`,
     'legacy workflow guidance'

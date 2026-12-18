@@ -28,6 +28,7 @@ export const ALL_WORKFLOWS = [
   'ff',
   'sync',
   'archive',
+  'commit',
   'bulk-archive',
   'verify',
   'onboard',

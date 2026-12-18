@@ -3,6 +3,7 @@ import * as path from 'node:path';
 
 import { FileSystemUtils } from '../utils/file-system.js';
 import { serializeConfig } from './config-prompts.js';
+import { legacyArtifactLayout, type ArtifactLayout } from './artifact-layout.js';
 import {
   makeStoreDiagnostic,
   type StoreDiagnostic,
@@ -121,7 +122,10 @@ async function inspectOptionalPlanningDirectory(
   return kind;
 }
 
-export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRootInspection> {
+export async function inspectOpenSpecRoot(
+  storeRoot: string,
+  layout: ArtifactLayout = legacyArtifactLayout(storeRoot),
+): Promise<OpenSpecRootInspection> {
   const rootKind = await pathKind(storeRoot);
   const inspection = unresolvedInspection();
 
@@ -192,7 +196,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
     inspection,
     storeRoot,
     'specs',
-    OPENSPEC_SPECS_DIR,
+    path.relative(storeRoot, layout.specsDir),
     'openspec_specs_not_directory',
     'openspec.specs'
   );
@@ -200,7 +204,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
     inspection,
     storeRoot,
     'changes',
-    OPENSPEC_CHANGES_DIR,
+    path.relative(storeRoot, layout.changesDir),
     'openspec_changes_not_directory',
     'openspec.changes'
   );
@@ -209,7 +213,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
       inspection,
       storeRoot,
       'archive',
-      OPENSPEC_ARCHIVE_DIR,
+      path.relative(storeRoot, layout.archiveDir),
       'openspec_archive_not_directory',
       'openspec.archive'
     );

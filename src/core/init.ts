@@ -20,7 +20,8 @@ import {
 } from './project-config.js';
 import { findRepoPlanningRootSync } from './planning-home.js';
 import { resolveOpenSpecRoot } from './root-selection.js';
-import { ANCHORED_OPENSPEC_DIRS, ensureDirectoryAnchor } from './openspec-root.js';
+import { ensureDirectoryAnchor } from './openspec-root.js';
+import { resolveArtifactLayout } from './artifact-layout.js';
 import { getSkillReferenceTransformer, transformToSkillReferences, usesNaturalLanguageSkillReferences } from '../utils/command-references.js';
 import {
   installerAgent,
@@ -1066,12 +1067,9 @@ export class InitCommand {
   // ═══════════════════════════════════════════════════════════
 
   private async createDirectoryStructure(openspecPath: string, extendMode: boolean): Promise<void> {
-    const directories = [
-      openspecPath,
-      path.join(openspecPath, 'specs'),
-      path.join(openspecPath, 'changes'),
-      path.join(openspecPath, 'changes', 'archive'),
-    ];
+    const projectPath = path.dirname(openspecPath);
+    const { changesDir, specsDir, archiveDir } = resolveArtifactLayout(projectPath);
+    const directories = [openspecPath, specsDir, changesDir, archiveDir];
 
     if (extendMode) {
       // In extend mode, just ensure directories exist without spinner
@@ -1079,7 +1077,7 @@ export class InitCommand {
         FileSystemUtils.assertProjectArtifactPath(path.dirname(openspecPath), dir);
         await FileSystemUtils.createDirectory(dir);
       }
-      await this.writeGitkeepFiles(openspecPath);
+      await this.writeGitkeepFiles(projectPath, [specsDir, archiveDir]);
       return;
     }
 
@@ -1090,7 +1088,7 @@ export class InitCommand {
       await FileSystemUtils.createDirectory(dir);
     }
 
-    await this.writeGitkeepFiles(openspecPath);
+    await this.writeGitkeepFiles(projectPath, [specsDir, archiveDir]);
 
     spinner.stopAndPersist({
       symbol: PALETTE.white('▌'),
@@ -1098,9 +1096,9 @@ export class InitCommand {
     });
   }
 
-  private async writeGitkeepFiles(openspecPath: string): Promise<void> {
-    for (const relativeDir of ANCHORED_OPENSPEC_DIRS) {
-      await ensureDirectoryAnchor(path.dirname(openspecPath), relativeDir);
+  private async writeGitkeepFiles(projectPath: string, directories: string[]): Promise<void> {
+    for (const directory of directories) {
+      await ensureDirectoryAnchor(projectPath, path.relative(projectPath, directory));
     }
   }
 

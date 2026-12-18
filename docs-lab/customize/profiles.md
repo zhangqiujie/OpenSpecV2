@@ -25,7 +25,7 @@ Every profile also gets the [`openspec`](../reference/skills.md#openspec) skill,
 
 ## Expanding the set: optional workflows
 
-Six more workflows are available beyond the core set. Three of them (`new`, `continue`, `ff`) create a change proposal artifact by artifact, instead of all at once like `propose`.
+Three optional workflows (`new`, `continue`, `ff`) create a change proposal artifact by artifact. Others cover verification, a local commit, batch archiving, and onboarding.
 
 | Workflow | What it's for |
 |---|---|
@@ -33,6 +33,7 @@ Six more workflows are available beyond the core set. Three of them (`new`, `con
 | [`continue`](../reference/skills.md#openspec-continue-change) | Create the next planning artifact in a change proposal, one at a time |
 | [`ff`](../reference/skills.md#openspec-ff-change) | Create a change proposal and every planning artifact implementation needs, in one pass |
 | [`verify`](../reference/skills.md#openspec-verify-change) | Check that the implementation matches the change proposal's artifacts |
+| [`commit`](../reference/skills.md#openspec-commit) | Create a local Git commit with the change's Jira key |
 | [`bulk-archive`](../reference/skills.md#openspec-bulk-archive-change) | Archive several change proposals at once |
 | [`onboard`](../reference/skills.md#openspec-onboard) | Learn the workflow by doing one real change proposal end to end |
 
@@ -42,7 +43,7 @@ To change the set, run the interactive picker:
 openspec config profile
 ```
 
-The picker lists all thirteen workflows as checkboxes, with the installed ones checked. Any selection that differs from the core set is saved as the `custom` profile.
+The picker lists available workflows as checkboxes, with the installed ones checked. Any selection that differs from the core set is saved as the `custom` profile.
 
 ## Delivery (retired in 2.0)
 
@@ -58,7 +59,7 @@ Switching is two steps: change the profile on your machine, then update each pro
 
    ```bash
    openspec config profile        # interactive
-   openspec config profile core   # reset to the core six
+   openspec config profile core   # reset to the core profile
    ```
 
 2. Run the update in each project you work in:

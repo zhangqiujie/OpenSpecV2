@@ -65,6 +65,7 @@ Invoking a skill by name is always the second case. A project whose `openspec/co
 | [openspec-continue-change](#openspec-continue-change) | Create the next planning artifact, one at a time | Optional |
 | [openspec-ff-change](#openspec-ff-change) | Create a change proposal with every artifact implementation needs, in one pass | Optional |
 | [openspec-verify-change](#openspec-verify-change) | Check the implementation matches the plan | Optional |
+| [openspec-commit](#openspec-commit) | Create a local Git commit with the change's Jira key | Optional |
 | [openspec-bulk-archive-change](#openspec-bulk-archive-change) | Archive several change proposals at once | Optional |
 | [openspec-onboard](#openspec-onboard) | Learn the workflow by doing one real change proposal end to end | Optional |
 
@@ -207,6 +208,16 @@ Check that the implementation matches the change proposal's artifacts.
 | **Arguments** | A change proposal name, optional. When ambiguous it asks, listing change proposals that have a tasks artifact. |
 | **Creates** | Nothing. It reads the change proposal's artifacts and the codebase. Verification is report-only. |
 | **Response** | A report: a scorecard for Completeness, Correctness, and Coherence, then CRITICAL, WARNING, and SUGGESTION issues with recommendations, and a final archive-readiness assessment. It changes nothing and does not archive. |
+
+## openspec-commit
+
+Create a local Git commit for a change. The skill uses the top-level `x-jiraKey` in `.openspec.yaml` as the first part of the commit subject. When the key is missing, it uses the ticket already identified for the change or asks for it.
+
+| Contract | Description |
+|---|---|
+| **Arguments** | A change name, optional. The skill asks if the change or Git checkout is ambiguous. |
+| **Creates** | A local Git commit from the intended staged changes. |
+| **Response** | The commit hash and its Jira-prefixed subject. |
 
 ## openspec-bulk-archive-change
 

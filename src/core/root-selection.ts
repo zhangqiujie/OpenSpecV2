@@ -58,6 +58,7 @@ import { getGlobalConfig } from './global-config.js';
 import { isPresetError } from './presets/errors.js';
 import { assertPointerLinksNoPresets, prepareLinkedPresets } from './presets/project.js';
 import { FileSystemUtils } from '../utils/file-system.js';
+import { ArtifactLayoutError, legacyArtifactLayout, resolveArtifactLayout, type ArtifactLayout } from './artifact-layout.js';
 
 export type OpenSpecRootSource =
   | 'store'
@@ -77,11 +78,8 @@ export interface ResolveOpenSpecRootOptions extends StoreSelectorOptions {
   globalDataDir?: string;
 }
 
-export interface ResolvedOpenSpecRoot {
+export interface ResolvedOpenSpecRoot extends ArtifactLayout {
   path: string;
-  changesDir: string;
-  specsDir: string;
-  archiveDir: string;
   defaultSchema: 'spec-driven';
   source: OpenSpecRootSource;
   storeId?: string;
@@ -149,13 +147,21 @@ function doctorFix(id: string): string {
 function makeRoot(
   rootPath: string,
   source: OpenSpecRootSource,
-  storeId?: string
+  storeId?: string,
+  sessionDir?: string,
 ): ResolvedOpenSpecRoot {
+  let layout: ArtifactLayout;
+  try {
+    layout = sessionDir ? resolveArtifactLayout(sessionDir) : legacyArtifactLayout(rootPath);
+  } catch (error) {
+    if (!(error instanceof ArtifactLayoutError)) throw error;
+    throw new RootSelectionError(error.message, 'invalid_artifact_paths', {
+      target: 'openspec.config.paths',
+    });
+  }
   return {
     path: rootPath,
-    changesDir: path.join(rootPath, 'openspec', 'changes'),
-    specsDir: path.join(rootPath, 'openspec', 'specs'),
-    archiveDir: path.join(rootPath, 'openspec', 'changes', 'archive'),
+    ...layout,
     defaultSchema: 'spec-driven',
     source,
     ...(storeId ? { storeId } : {}),
@@ -558,6 +564,9 @@ async function resolveNearestOrDeclaredRoot(
   globalDataDir?: string
 ): Promise<ResolvedOpenSpecRoot> {
   const { hasPlanningShape, pointer } = classifyOpenSpecDir(nearestRoot);
+  const sessionDir = fs.existsSync(getStoreMetadataPath(nearestRoot))
+    ? undefined
+    : canonicalDirectory(startPath);
 
   if (hasPlanningShape) {
     if (pointer.value !== undefined) {
@@ -565,7 +574,7 @@ async function resolveNearestOrDeclaredRoot(
         `Warning: ${pointer.filePath} declares store '${pointer.value}', but this directory is a real OpenSpec root; the declaration is ignored.`
       );
     }
-    return makeRoot(nearestRoot, 'nearest');
+    return makeRoot(nearestRoot, 'nearest', undefined, sessionDir);
   }
 
   if (pointer.malformed) {
@@ -573,7 +582,7 @@ async function resolveNearestOrDeclaredRoot(
   }
 
   if (pointer.value === undefined) {
-    return makeRoot(nearestRoot, 'nearest');
+    return makeRoot(nearestRoot, 'nearest', undefined, sessionDir);
   }
 
   return resolveDeclaredStoreRoot(
@@ -751,7 +760,8 @@ export async function resolveOpenSpecRoot(
     );
   }
 
-  return makeRoot(canonicalDirectory(startPath), 'implicit');
+  const sessionDir = canonicalDirectory(startPath);
+  return makeRoot(sessionDir, 'implicit', undefined, sessionDir);
 }
 
 // -----------------------------------------------------------------------------
@@ -838,6 +848,8 @@ export function toPlanningHome(root: ResolvedOpenSpecRoot): PlanningHome {
     kind: 'repo',
     root: root.path,
     changesDir: root.changesDir,
+    specsDir: root.specsDir,
+    archiveDir: root.archiveDir,
     defaultSchema: root.defaultSchema,
   };
 }

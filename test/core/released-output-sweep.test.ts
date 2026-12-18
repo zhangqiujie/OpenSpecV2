@@ -203,8 +203,8 @@ describe('stale released output', () => {
   it('looks for old command files only where a release wrote them', () => {
     const released = new Set(RELEASED_GENERATED_PATHS);
     const unknown = CommandAdapterRegistry.getAll().flatMap((adapter) =>
-      // Coding Plan and Code Review were introduced after command-file generation ended.
-      ALL_WORKFLOWS.filter((workflow) => workflow !== 'coding-plan' && workflow !== 'code-review')
+      // These workflows were introduced after command-file generation ended.
+      ALL_WORKFLOWS.filter((workflow) => workflow !== 'coding-plan' && workflow !== 'code-review' && workflow !== 'commit')
         .map((workflow) => adapter.getFilePath(workflow).split(path.sep).join('/'))
         .filter((rel) => !released.has(rel))
     );
@@ -247,7 +247,8 @@ describe('stale released output', () => {
       }
     };
     await walk(project);
-    const toolFiles = written.filter((rel) => rel.includes('/') && !rel.startsWith('openspec/'));
+    const anchors = new Set(['docs/specs/.gitkeep', 'docs/features/archive/.gitkeep']);
+    const toolFiles = written.filter((rel) => rel.includes('/') && !rel.startsWith('openspec/') && !anchors.has(rel));
     expect(toolFiles.length).toBeGreaterThan(100);
     expect(toolFiles.filter((rel) => !current.has(rel))).toEqual([]);
     // And none of it is ever reported stale.

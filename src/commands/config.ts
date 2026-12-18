@@ -208,6 +208,10 @@ export const WORKFLOW_PROMPT_META: Record<string, WorkflowPromptMeta> = {
     name: 'Code review',
     description: 'Review spec coverage and code quality by Plan Item',
   },
+  commit: {
+    name: 'Commit change',
+    description: 'Create a local Git commit with the change’s Jira key',
+  },
   update: {
     name: 'Update change',
     description: 'Revise the planning artifacts of an existing change',

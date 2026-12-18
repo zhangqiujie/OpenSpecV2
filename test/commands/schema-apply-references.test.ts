@@ -57,7 +57,7 @@ async function projectWithApply(
 
   // Written by hand: `openspec new change` loads the schema, so it cannot
   // create a change on a schema that no longer parses.
-  const changeDir = path.join(project, 'openspec', 'changes', 'c');
+  const changeDir = path.join(project, 'docs', 'features', 'c');
   await fs.mkdir(changeDir, { recursive: true });
   await fs.writeFile(path.join(changeDir, '.openspec.yaml'), 'schema: myflow\n');
   await fs.writeFile(
